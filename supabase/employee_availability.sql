@@ -120,7 +120,7 @@ begin
         (submission_id, day_of_week, availability)
       values
         (v_submission.id, v_day.day_of_week,
-         case when v_day.availability = 'unavailable' then 'off' else v_day.availability end);
+         case when v_day.availability in ('off', 'unavailable') then 'unavailable' else v_day.availability end);
     end if;
   end loop;
 

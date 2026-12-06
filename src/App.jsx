@@ -5,7 +5,7 @@ const days=['ראשון','שני','שלישי','רביעי','חמישי','שיש
 const labels={morning:'בוקר',evening:'ערב',both:'פתוח',off:'לא זמינה'};
 const currentWeekStart=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-d.getDay());return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const weekLabel=()=>{const d=new Date(currentWeekStart()+'T12:00:00');return 'שבוע שמתחיל ב-'+d.toLocaleDateString('he-IL')};
-const isSubmissionWindowOpen=()=>false;
+const isSubmissionWindowOpen=()=>{const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));const day={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[values.weekday];const minutes=Number(values.hour)*60+Number(values.minute);return day===0||day===1||(day===2&&minutes<720)};
 export default function App(){
  const [view,setView]=useState('home'),[isManager,setIsManager]=useState(false),[managerEmail,setManagerEmail]=useState(''),[managerPass,setManagerPass]=useState(''),[showPass,setShowPass]=useState(false);
  const [submissionOpen,setSubmissionOpen]=useState(isSubmissionWindowOpen);

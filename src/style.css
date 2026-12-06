@@ -5,4 +5,4 @@
 .staff-row.inactive-row{background:#faf9fb;border-radius:10px;padding:12px;margin:6px 0}.staff-row.inactive-row b{color:#8e8796}.staff-actions .textbtn{font-size:12px;padding:8px 7px}
 
 /* Highlight staffing cells once both role targets are met. */
-.cell-count span.reached{color:#28784a;font-weight:800;background:#e8f5ed;border-radius:6px;padding:2px 4px}.staffing-complete{background:#f0faf3!important}
+.staffing-complete{background:#f0faf3!important}

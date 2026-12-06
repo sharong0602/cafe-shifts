@@ -22,6 +22,7 @@ begin
   from public.employees
   where lower(trim(full_name)) = lower(trim(p_full_name))
     and regexp_replace(phone, '[^0-9]', '', 'g') = regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g')
+    and active = true
   limit 1;
 
   if not found then
@@ -82,6 +83,7 @@ begin
   from public.employees
   where lower(trim(full_name)) = lower(trim(p_full_name))
     and regexp_replace(phone, '[^0-9]', '', 'g') = regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g')
+    and active = true
   limit 1;
 
   if not found then

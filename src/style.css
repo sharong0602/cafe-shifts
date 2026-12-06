@@ -3,3 +3,6 @@
 .staff-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.edit-employee{background:#faf9fc;border:1px solid #eeeaf3;border-radius:12px;padding:12px;margin:8px 0 14px}.edit-employee .staff-actions{margin-top:8px}.edit-employee .primary{margin:0;padding:9px 12px;font-size:12px}
 
 .staff-row.inactive-row{background:#faf9fb;border-radius:10px;padding:12px;margin:6px 0}.staff-row.inactive-row b{color:#8e8796}.staff-actions .textbtn{font-size:12px;padding:8px 7px}
+
+/* Highlight staffing cells once both role targets are met. */
+.cell-count span.reached{color:#28784a;font-weight:800;background:#e8f5ed;border-radius:6px;padding:2px 4px}.staffing-complete{background:#f0faf3!important}

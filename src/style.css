@@ -53,3 +53,5 @@ th,td{border-color:#e8e0d4}
 .staffing-complete{background:#edf4e9!important}
 .weekbar{color:#766b5c}
 .manager-entry .textbtn{color:#557653}
+
+.remember-login{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:500;color:#65594b;margin:12px 2px 4px}.remember-login input{width:17px;height:17px;margin:0;accent-color:#527451;flex:0 0 auto}

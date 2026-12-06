@@ -21,7 +21,7 @@ begin
   select * into v_employee
   from public.employees
   where lower(trim(full_name)) = lower(trim(p_full_name))
-    and regexp_replace(phone, '\\D', '', 'g') = regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g')
+    and regexp_replace(phone, '[^0-9]', '', 'g') = regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g')
   limit 1;
 
   if not found then
@@ -81,7 +81,7 @@ begin
   select * into v_employee
   from public.employees
   where lower(trim(full_name)) = lower(trim(p_full_name))
-    and regexp_replace(phone, '\\D', '', 'g') = regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g')
+    and regexp_replace(phone, '[^0-9]', '', 'g') = regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g')
   limit 1;
 
   if not found then

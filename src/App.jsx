@@ -2,17 +2,12 @@ import React,{useMemo,useState} from 'react';
 import { supabase } from './supabase';
 import {CalendarDays,Users,ClipboardList,LockKeyhole,LogOut,Plus,Check,AlertTriangle,ChevronLeft,Clock,Settings,MessageSquare,Eye,EyeOff} from 'lucide-react';
 const days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
-const seed=[{id:1,name:'נועה',role:'מלצרית',phone:'0501234567'},{id:2,name:'דניאל',role:'מלצר',phone:'0502345678'},{id:3,name:'מאיה',role:'ראנרית',phone:'0503456789'},{id:4,name:'עומר',role:'מלצר',phone:'0504567890'},{id:5,name:'שירה',role:'מלצרית',phone:'0505678901'}];
-const initialAvail=[
- {employeeId:1,days:{0:'both',1:'evening',2:'morning',3:'off',4:'both',5:'evening',6:'off'},note:'יכולה להישאר עד מאוחר'},
- {employeeId:2,days:{0:'morning',1:'both',2:'evening',3:'evening',4:'off',5:'morning',6:'off'},note:''},
- {employeeId:3,days:{0:'evening',1:'off',2:'both',3:'morning',4:'evening',5:'off',6:'both'},note:'עדיפות לערב'},
- {employeeId:4,days:{0:'both',1:'morning',2:'off',3:'both',4:'evening',5:'both',6:'off'},note:''}
-];
 const labels={morning:'בוקר',evening:'ערב',both:'פתוח',off:'לא זמינה'};
+const currentWeekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d.toISOString().slice(0,10)};
+const weekLabel=()=>{const d=new Date(currentWeekStart()+'T12:00:00');return 'שבוע שמתחיל ב-'+d.toLocaleDateString('he-IL')};
 export default function App(){
  const [view,setView]=useState('home'),[isManager,setIsManager]=useState(false),[managerEmail,setManagerEmail]=useState(''),[managerPass,setManagerPass]=useState(''),[showPass,setShowPass]=useState(false);
- const [employees,setEmployees]=useState([]),[avail,setAvail]=useState(initialAvail),[selected,setSelected]=useState(1),[notice,setNotice]=useState(''),[week,setWeek]=useState('שבוע נוכחי');
+ const [employees,setEmployees]=useState([]),[avail,setAvail]=useState([]),[selected,setSelected]=useState(null),[notice,setNotice]=useState(''),[week,setWeek]=useState(weekLabel());
  const [targets,setTargets]=useState({morning:{waiter:3,runner:0},evening:{waiter:5,runner:2}});
  const [assign,setAssign]=useState({});const [loginName,setLoginName]=useState(''),[loginPhone,setLoginPhone]=useState('');
  const [draft,setDraft]=useState({}),[note,setNote]=useState('');
@@ -24,8 +19,8 @@ export default function App(){
  const startManager=async()=>{if(!managerEmail.trim()||!managerPass){updateNotice('יש להזין כתובת אימייל וסיסמה.');return;}const {data,error}=await supabase.auth.signInWithPassword({email:managerEmail.trim(),password:managerPass});if(error){updateNotice('שגיאת התחברות: '+error.message);return;}const {data:profile,error:profileError}=await supabase.from('profiles').select('role').eq('id',data.user.id).single();if(profileError||profile?.role!=='manager'){await supabase.auth.signOut();updateNotice('למשתמש הזה אין הרשאת מנהלת.');return;}const {data:employeeRows,error:employeesError}=await supabase.from('employees').select('id,full_name,phone,job_role').order('full_name');
  if(employeesError){await supabase.auth.signOut();updateNotice('התחברת, אבל טעינת העובדים נכשלה: '+employeesError.message);return;}
  setEmployees((employeeRows||[]).map(e=>({id:e.id,name:e.full_name,phone:e.phone,role:e.job_role==='runner'?'ראנרית':'מלצר/ית'})));
- setAvail([]);setIsManager(true);setView('dashboard');updateNotice('התחברת בהצלחה.');};
- const saveAvailability=()=>{setAvail(old=>{const exists=old.some(x=>x.employeeId===selected);const item={employeeId:selected,days:draft,note};return exists?old.map(x=>x.employeeId===selected?item:x):[...old,item]});updateNotice('הזמינות נשמרה בהדגמה המקומית');};
+ const weekStart=currentWeekStart();const {data:submissions,error:subError}=await supabase.from('availability_submissions').select('id,employee_id,notes,employees(full_name)').eq('week_start',weekStart);if(subError){updateNotice('טעינת הגשות הזמינות נכשלה: '+subError.message);return;}const ids=(submissions||[]).map(s=>s.id);let dayRows=[];if(ids.length){const {data:rows,error:daysError}=await supabase.from('availability_days').select('submission_id,day_of_week,availability').in('submission_id',ids);if(daysError){updateNotice('טעינת ימי הזמינות נכשלה: '+daysError.message);return;}dayRows=rows||[];}setAvail((submissions||[]).map(s=>({employeeId:s.employee_id,note:s.notes||'',days:Object.fromEntries(dayRows.filter(d=>d.submission_id===s.id).map(d=>[d.day_of_week,d.availability==='unavailable'?'off':d.availability]))})));setIsManager(true);setView('dashboard');updateNotice('התחברת בהצלחה.');};
+ const saveAvailability=async()=>{const {error}=await supabase.rpc('employee_save_availability',{p_full_name:loginName.trim(),p_phone:loginPhone.replace(/\\D/g,''),p_week_start:currentWeekStart(),p_notes:note,p_days:draft});if(error){updateNotice('שמירת הזמינות נכשלה: '+error.message);return;}updateNotice('הזמינות נשמרה בהצלחה.');};
  const toggleAssign=(day,shift,role,empId)=>{const key=`${day}-${shift}-${role}`;setAssign(old=>{const arr=old[key]||[];return {...old,[key]:arr.includes(empId)?arr.filter(x=>x!==empId):[...arr,empId]}})};
  const cell=(day,shift,role)=>{const key=`${day}-${shift}-${role}`;return assign[key]||[]};
  const countDays=empId=>days.reduce((n,_,d)=>n+(['morning','evening'].some(s=>['waiter','runner'].some(r=>cell(d,s,r).includes(empId)))?1:0),0);

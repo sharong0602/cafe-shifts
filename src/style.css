@@ -6,3 +6,5 @@
 
 /* Highlight staffing cells once both role targets are met. */
 .staffing-complete{background:#f0faf3!important}
+
+.availability-person{display:flex;align-items:center;gap:3px}.availability-person .name-chip{flex:1;text-align:right}.remove-availability{border:0;background:transparent;color:#a39baa;font-size:17px;line-height:1;padding:2px 5px;border-radius:5px}.remove-availability:hover{background:#fceeee;color:#b33}.hidden-availability{margin-top:12px;padding:10px;background:#faf8fc;border:1px solid #eeeaf3;border-radius:10px;font-size:12px}.hidden-availability>div{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eeeaf3;padding-top:5px;margin-top:5px}

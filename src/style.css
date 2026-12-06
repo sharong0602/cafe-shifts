@@ -12,3 +12,44 @@
 .closed-screen{min-height:calc(100vh - 66px);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#f7f6fa}.closed-message{display:flex;flex-direction:column;align-items:center;gap:14px;color:#7056a4;background:#fff;border:1px solid #eeeaf3;border-radius:22px;padding:38px 28px;width:min(100%,420px);box-shadow:0 8px 28px #35204c0d}.closed-message h1{font-size:clamp(30px,8vw,42px);font-weight:800;color:#392b4b;margin:0;}
 
 .week-switcher{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #eeeaf3;border-radius:12px;padding:8px;margin:0 0 12px}.week-switcher span{font-size:12px;font-weight:700;color:#655873;flex:1;text-align:center}.week-switcher button{border:0;background:#f0ebf7;color:#7056a4;border-radius:8px;padding:7px 11px;font-weight:700}.week-switcher .week-next{font-size:11px;white-space:nowrap}.table-date{display:block;font-size:10px;font-weight:500;color:#91889c;margin-top:3px}
+
+/* Cafe Gan Sipur palette: garden green, coffee brown and warm cream */
+:root{color:#3f4036;background:#f7f5ee}
+.app{background:#f7f5ee}
+header{background:#fffdf8;border-bottom-color:#e9e2d5}
+.headtxt b{color:#594437}
+.headtxt small,.muted{color:#82796c}
+.iconbtn{background:#e8efe5;color:#41664a}
+.hero h1{color:#594437}
+.eyebrow{color:#557653}
+.panel{border-color:#e9e2d5;box-shadow:0 3px 14px #5b49300a}
+input:focus,textarea:focus{border-color:#789574}
+.primary{background:#527451;color:#fff}
+.primary:hover{background:#426443}
+.textbtn{color:#557653}
+.lockcircle,.action-icon{background:#e8efe5;color:#527451}
+.status{background:#f1eee5;color:#75644f}
+.status.open{background:#e7f0e4;color:#426b48}
+.choice.chosen{background:#e8efe5;border-color:#789574;color:#3f6545}
+.week-pill{background:#e8efe5;color:#46664a}
+.tabs{background:#eee9df}
+.tabs button{color:#82796c}
+.tabs button.active{color:#456b49}
+.name-chip.assigned{background:#e7efe4;border-color:#789574;color:#3e6544}
+.name-chip,.assign-chip{border-color:#e8e0d4;background:#fbfaf6;color:#66594c}
+th{background:#f2eee5;color:#655443}
+th,td{border-color:#e8e0d4}
+.stat b{color:#527451}
+.week-switcher{border-color:#e8e0d4;background:#fffdf8}
+.week-switcher span{color:#655443}
+.week-switcher button{background:#e8efe5;color:#466b4a}
+.week-switcher button:hover{background:#dce8d8}
+.day-heading span,.hint{color:#898173}
+.toast{background:#514438}
+.closed-message{color:#527451;border-color:#e8e0d4}
+.closed-message h1{color:#594437}
+.warning-panel{border-color:#ead5b7;background:#fffaf1}
+.warning-panel h3{color:#96683e}
+.staffing-complete{background:#edf4e9!important}
+.weekbar{color:#766b5c}
+.manager-entry .textbtn{color:#557653}

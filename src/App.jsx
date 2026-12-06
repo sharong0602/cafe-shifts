@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import { supabase } from './supabase';
-import {CalendarDays,Users,ClipboardList,LockKeyhole,LogOut,Plus,Check,AlertTriangle,ChevronLeft,Clock,Settings,MessageSquare,Eye,EyeOff} from 'lucide-react';
+import {CalendarDays,Users,ClipboardList,LockKeyhole,LogOut,Plus,Check,AlertTriangle,ChevronLeft,Clock,Settings,MessageSquare,Eye,EyeOff,BookOpen,Sprout} from 'lucide-react';
 const days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const labels={morning:'בוקר',evening:'ערב',both:'פתוח',off:'לא זמינה'};
 const currentWeekStart=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-d.getDay());return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -38,9 +38,9 @@ export default function App(){
  const weekWarnings=employees.filter(e=>e.active!==false&&!e.archived).map(e=>({e,n:countDays(e.id)})).filter(x=>x.n>=6);
  const availableEmployees=(role,d,s)=>employees.filter(e=>e.active!==false&&(role==='waiter'?e.role!=='ראנרית':e.role==='ראנרית')&&getDay(e,d,s));
  const nav=(v)=>{setView(v);setNotice('')};
- const header=(title,sub)=> <header><div className="brand-mark">ג</div><div className="headtxt"><b>{title}</b><small>{sub}</small></div><button className="iconbtn" onClick={async()=>{await supabase.auth.signOut();setIsManager(false);nav('home')}} title="יציאה"><LogOut size={18}/></button></header>;
+ const header=(title,sub)=> <header><div className="brand-mark" aria-label="גן סיפור"><BookOpen className="brand-book"/><Sprout className="brand-sprout"/></div><div className="headtxt"><b>{title}</b><small>{sub}</small></div><button className="iconbtn" onClick={async()=>{await supabase.auth.signOut();setIsManager(false);nav('home')}} title="יציאה"><LogOut size={18}/></button></header>;
  return <div className="app">
- {view==='home'&&<main className="login-wrap"><div className="hero"><div className="logo">ג</div><p className="eyebrow">ניהול צוות ומשמרות</p><h1>סידור משמרות</h1><p className="muted">כל הזמינויות במקום אחד. פשוט, ברור ונוח מהטלפון.</p></div>
+ {view==='home'&&<main className="login-wrap"><div className="hero"><div className="logo" aria-label="גן סיפור"><BookOpen className="brand-book"/><Sprout className="brand-sprout"/></div><p className="eyebrow">ניהול צוות ומשמרות</p><h1>הגשת משמרות</h1><p className="muted">כל הזמינויות במקום אחד. פשוט, ברור ונוח מהטלפון.</p></div>
  <section className="panel"><h2>כניסת עובדים</h2><label>שם מלא<input value={loginName} onChange={e=>setLoginName(e.target.value)} placeholder="איך קוראים לך?"/></label><label>מספר טלפון<input inputMode="tel" value={loginPhone} onChange={e=>setLoginPhone(e.target.value)} placeholder="05X-XXXXXXX"/></label><button className="primary wide" onClick={startEmployee}>כניסה <ChevronLeft size={18}/></button><p className="hint">{submissionOpen?"ההגשות פתוחות עד יום שלישי בשעה 12:00.":"ההגשות סגורות כרגע. אפשר להתחבר ולצפות בזמינות הקודמת, אך לא לשנות או לשמור אותה. ההגשות ייפתחו ביום ראשון ב-00:00."} הכניסה לעובדים מתבצעת באמצעות שם ומספר טלפון, ללא SMS.</p></section>
  <section className="manager-entry"><button className="textbtn" onClick={()=>nav('manager-login')}><LockKeyhole size={16}/> כניסת מנהלת</button></section>
  <div className="demo-tag">גרסת אב־טיפוס · נתוני הדגמה</div></main>}

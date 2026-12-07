@@ -59,3 +59,4 @@ th,td{border-color:#e8e0d4}
 .seven-days-mark{display:inline-block;margin-right:8px;padding:3px 8px;border-radius:20px;background:#e7f0e4;color:#426b48;font-size:11px;font-weight:700;vertical-align:middle}
 
 .stat-clickable{font:inherit;font-family:inherit;cursor:pointer;width:100%;color:inherit;appearance:none}.stat-clickable:active{transform:scale(.98)}.stat-clickable:focus-visible{outline:2px solid #8065b0;outline-offset:2px}.panel-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-heading-row h2{margin:0}.submission-filter-person{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #f0edf3;font-size:14px}.submission-filter-person:last-child{border-bottom:0}.submission-filter-person span{color:#8c8595;font-size:12px}
+.submission-filter-person{gap:18px}.submission-filter-person b{flex:1;min-width:0}.submission-filter-person span{flex-shrink:0;white-space:nowrap}

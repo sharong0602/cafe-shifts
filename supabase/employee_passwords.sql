@@ -24,9 +24,9 @@ as $$
 declare
   v_token text;
 begin
-  v_token := encode(gen_random_bytes(32), 'hex');
+  v_token := encode(extensions.gen_random_bytes(32), 'hex');
   insert into public.employee_sessions(employee_id, token_hash, expires_at)
-  values (p_employee_id, encode(digest(v_token, 'sha256'), 'hex'), now() + interval '30 days');
+  values (p_employee_id, encode(extensions.digest(v_token, 'sha256'), 'hex'), now() + interval '30 days');
   return v_token;
 end;
 $$;
@@ -54,7 +54,7 @@ begin
   if v_employee.password_hash is null then
     return jsonb_build_object('needs_password', true, 'employee_id', v_employee.id);
   end if;
-  if coalesce(p_password, '') = '' or v_employee.password_hash <> crypt(p_password, v_employee.password_hash) then
+  if coalesce(p_password, '') = '' or v_employee.password_hash <> extensions.crypt(p_password, v_employee.password_hash) then
     raise exception 'הסיסמה שגויה';
   end if;
 
@@ -92,7 +92,7 @@ begin
   end if;
 
   update public.employees
-  set password_hash = crypt(p_new_password, gen_salt('bf'))
+  set password_hash = extensions.crypt(p_new_password, extensions.gen_salt('bf'))
   where id = v_employee.id;
 
   v_token := public.employee_issue_session(v_employee.id);
@@ -116,7 +116,7 @@ begin
   select e.* into v_employee
   from public.employee_sessions s
   join public.employees e on e.id = s.employee_id
-  where s.token_hash = encode(digest(coalesce(p_session_token, ''), 'sha256'), 'hex')
+  where s.token_hash = encode(extensions.digest(coalesce(p_session_token, ''), 'sha256'), 'hex')
     and s.expires_at > now() and e.active = true and coalesce(e.archived, false) = false
   limit 1;
   if not found then raise exception 'ההתחברות פגה. יש להתחבר מחדש.'; end if;
@@ -154,7 +154,7 @@ begin
   select e.* into v_employee
   from public.employee_sessions s
   join public.employees e on e.id = s.employee_id
-  where s.token_hash = encode(digest(coalesce(p_session_token, ''), 'sha256'), 'hex')
+  where s.token_hash = encode(extensions.digest(coalesce(p_session_token, ''), 'sha256'), 'hex')
     and s.expires_at > now() and e.active = true and coalesce(e.archived, false) = false
   limit 1;
   if not found then raise exception 'ההתחברות פגה. יש להתחבר מחדש.'; end if;

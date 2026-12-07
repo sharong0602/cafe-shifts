@@ -134,3 +134,33 @@ revoke all on function public.employee_set_password(text,text,text,text) from pu
 grant execute on function public.employee_authenticate(text,text,text,text) to anon, authenticated;
 grant execute on function public.employee_set_password(text,text,text,text) to anon, authenticated;
 grant execute on function public.employee_load_availability(text,date) to anon, authenticated;
+
+
+-- Backward-compatible waiter wrappers keep the currently deployed app working
+-- until the new frontend is released. Existing app calls the 3-argument RPCs.
+create or replace function public.employee_authenticate(
+  p_full_name text, p_phone text, p_password text
+)
+returns jsonb
+language sql
+security definer
+set search_path = public
+as $$
+  select public.employee_authenticate(p_full_name, p_phone, p_password, 'waiter');
+$$;
+
+create or replace function public.employee_set_password(
+  p_full_name text, p_phone text, p_new_password text
+)
+returns jsonb
+language sql
+security definer
+set search_path = public
+as $$
+  select public.employee_set_password(p_full_name, p_phone, p_new_password, 'waiter');
+$$;
+
+revoke all on function public.employee_authenticate(text,text,text) from public;
+revoke all on function public.employee_set_password(text,text,text) from public;
+grant execute on function public.employee_authenticate(text,text,text) to anon, authenticated;
+grant execute on function public.employee_set_password(text,text,text) to anon, authenticated;

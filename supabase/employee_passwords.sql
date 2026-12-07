@@ -221,3 +221,27 @@ grant execute on function public.employee_set_password(text,text,text) to anon, 
 grant execute on function public.employee_load_availability(text,date) to anon, authenticated;
 grant execute on function public.employee_save_availability(text,date,text,jsonb) to anon, authenticated;
 grant execute on function public.employee_manager_reset_password(uuid) to authenticated;
+
+
+-- Manager-only status list: never expose password hashes to the client.
+create or replace function public.employee_password_statuses()
+returns table(employee_id uuid, has_password boolean)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_manager() then
+    raise exception 'אין הרשאת מנהלת';
+  end if;
+
+  return query
+  select e.id, (e.password_hash is not null)
+  from public.employees e
+  where coalesce(e.archived, false) = false
+  order by e.full_name;
+end;
+$$;
+
+revoke all on function public.employee_password_statuses() from public, anon;
+grant execute on function public.employee_password_statuses() to authenticated;

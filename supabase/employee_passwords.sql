@@ -202,26 +202,12 @@ begin
 end;
 $$;
 
--- Remove public access to older name+phone-only employee RPCs, when present.
--- Some installations do not have every legacy function, so check before revoking.
-do $block$
-declare
-  v_signature text;
-begin
-  foreach v_signature in array array[
-    'public.employee_load_availability(text,text,date)',
-    'public.employee_save_availability(text,text,date,text,jsonb)',
-    'public.employee_login(text,text)',
-    'public.get_employee_availability(text,text,date)',
-    'public.save_employee_availability(text,text,date,text,jsonb)'
-  ]
-  loop
-    if to_regprocedure(v_signature) is not null then
-      execute 'revoke all on function ' || v_signature || ' from public, anon, authenticated';
-    end if;
-  end loop;
-end;
-$block$;
+-- Remove obsolete name+phone-only employee RPCs.
+drop function if exists public.employee_load_availability(text,text,date);
+drop function if exists public.employee_save_availability(text,text,date,text,jsonb);
+drop function if exists public.employee_login(text,text);
+drop function if exists public.get_employee_availability(text,text,date);
+drop function if exists public.save_employee_availability(text,text,date,text,jsonb);
 
 revoke all on function public.employee_issue_session(uuid) from public, anon, authenticated;
 revoke all on function public.employee_authenticate(text,text,text) from public;

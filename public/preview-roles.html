@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הגשת משמרות | הדמיית כניסות</title>
+<style>
+:root{--green:#526b4d;--green2:#40563c;--cream:#f6f2e9;--paper:#fffdf8;--brown:#725b43;--sage:#e8ede3;--line:#e5dfd2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--cream);color:#39372f;font-family:Arial,sans-serif;display:grid;place-items:center;padding:22px}
+.card{width:min(100%,420px);background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:28px 24px;box-shadow:0 12px 36px #453b2412}
+.brand{text-align:center;margin-bottom:25px}.brand img{width:94px;height:94px;object-fit:contain}.brand h1{font-size:25px;margin:10px 0 5px;color:var(--green2)}.brand p{margin:0;color:#827b6d;font-size:14px}
+.actions{display:grid;gap:12px}.btn{border:0;border-radius:13px;padding:16px 18px;font-size:17px;font-weight:700;cursor:pointer;transition:.15s}.btn.primary{background:var(--green);color:white}.btn.primary:hover{background:var(--green2)}.btn.secondary{background:#fff;border:1px solid #cfd8c8;color:var(--green2)}.btn.manager{background:#f4f0e8;border:1px solid var(--line);color:var(--brown)}
+.divider{display:flex;align-items:center;gap:12px;color:#a39b8c;font-size:12px;margin:8px 0}.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+.form h2{font-size:20px;color:var(--green2);margin:0 0 8px}.form .hint{font-size:13px;color:#827b6d;margin:0 0 20px}.field{display:block;margin:13px 0}.field span{display:block;font-size:14px;font-weight:700;margin-bottom:7px}.field input{width:100%;padding:13px 14px;border:1px solid #dcd6c9;border-radius:11px;background:white;font-size:16px;outline:none}.field input:focus{border-color:var(--green)}.form-actions{display:grid;gap:10px;margin-top:20px}.back{background:none;border:0;color:var(--green);font-weight:700;font-size:14px;cursor:pointer;padding:10px}.notice{background:var(--sage);border-radius:10px;padding:12px;color:var(--green2);font-size:13px;line-height:1.5;margin-top:16px}.demo{font-size:11px;color:#9a9284;text-align:center;margin:22px 0 0}
+@media(max-width:380px){.card{padding:23px 18px}.brand img{width:82px;height:82px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <header class="brand">
+    <img src="https://static.wixstatic.com/media/473182_453d79bccd6949c29d156b24a128094c~mv2.png/v1/fill/w_440%2Ch_440%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/473182_453d79bccd6949c29d156b24a128094c~mv2.png" alt="קפה גן סיפור">
+    <h1>הגשת משמרות</h1><p>קפה גן סיפור</p>
+  </header>
+  <section id="home" class="actions">
+    <button class="btn primary" data-role="מלצרים">כניסת מלצרים</button>
+    <button class="btn secondary" data-role="מארחת">כניסת מארחת</button>
+    <div class="divider">כניסה נפרדת</div>
+    <button class="btn manager" data-role="מנהלים">🔒 כניסת מנהלים</button>
+  </section>
+  <section id="login" class="form" hidden>
+    <h2 id="heading"></h2>
+    <p class="hint" id="hint"></p>
+    <form id="loginForm">
+      <label class="field" id="nameField"><span>שם מלא</span><input autocomplete="name" placeholder="שם ושם משפחה"></label>
+      <label class="field" id="phoneField"><span>מספר טלפון</span><input inputmode="tel" autocomplete="tel" placeholder="05X-XXXXXXX"></label>
+      <label class="field" id="emailField" hidden><span>כתובת אימייל</span><input type="email" autocomplete="username" placeholder="name@example.com"></label>
+      <label class="field"><span>סיסמה</span><input type="password" autocomplete="current-password" placeholder="הסיסמה האישית"></label>
+      <div class="form-actions"><button class="btn primary" type="submit">כניסה</button><button class="back" type="button" id="back">חזרה לבחירת כניסה</button></div>
+    </form>
+    <div id="notice" class="notice" hidden></div>
+  </section>
+  <p class="demo">גרסת ניסיון להמחשת מסכי הכניסה בלבד · לא מתחברת למערכת ולא משנה נתונים</p>
+</main>
+<script>
+const home=document.querySelector('#home'),login=document.querySelector('#login'),heading=document.querySelector('#heading'),hint=document.querySelector('#hint'),nameField=document.querySelector('#nameField'),phoneField=document.querySelector('#phoneField'),emailField=document.querySelector('#emailField'),notice=document.querySelector('#notice');
+document.querySelectorAll('[data-role]').forEach(button=>button.addEventListener('click',()=>{const role=button.dataset.role;home.hidden=true;login.hidden=false;heading.textContent='כניסת '+role;const manager=role==='מנהלים';nameField.hidden=manager;phoneField.hidden=manager;emailField.hidden=!manager;hint.textContent=manager?'התחברות מנהלים באמצעות אימייל וסיסמה':'התחברות '+role+' באמצעות שם מלא, מספר טלפון וסיסמה';notice.hidden=true;}));
+document.querySelector('#back').addEventListener('click',()=>{login.hidden=true;home.hidden=false;document.querySelector('#loginForm').reset();notice.hidden=true;});
+document.querySelector('#loginForm').addEventListener('submit',event=>{event.preventDefault();notice.textContent='זו הדמיה בלבד — פרטי ההתחברות לא נשלחים ולא נבדקים.';notice.hidden=false;});
+</script>
+</body>
+</html>

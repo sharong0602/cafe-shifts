@@ -64,3 +64,6 @@ th,td{border-color:#e8e0d4}
 /* Distinct colors for assigned roles in the availability table. */
 .name-chip.assigned.role-waiter{background:#e5eee2;border-color:#789574;color:#365d3b}
 .name-chip.assigned.role-runner{background:#f8ead8;border-color:#d6a66f;color:#875522}
+
+.name-chip.role-waiter{background:#eef4eb;border-color:#cbdac5;color:#496449}
+.name-chip.role-runner{background:#fcf1e4;border-color:#e8cfad;color:#8a6237}

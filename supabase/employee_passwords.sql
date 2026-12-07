@@ -204,7 +204,7 @@ $$;
 
 -- Remove public access to older name+phone-only employee RPCs, when present.
 -- Some installations do not have every legacy function, so check before revoking.
-do $
+do $block$
 declare
   v_signature text;
 begin
@@ -221,7 +221,7 @@ begin
     end if;
   end loop;
 end;
-$;
+$block$;
 
 revoke all on function public.employee_issue_session(uuid) from public, anon, authenticated;
 revoke all on function public.employee_authenticate(text,text,text) from public;

@@ -83,8 +83,8 @@ export default function App(){
    return {...row,exportNames:row.time==='16:00'?exportNames.slice(0,2):exportNames};
   }).filter(row=>row.exportNames.length));
   const width=3000,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
-  const lineH=39,headH=100;
-  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(58,row.exportNames.length*lineH+16)));
+  const lineH=48,headH=100;
+  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(78,row.exportNames.length*lineH+24)));
   const maxBody=Math.max(280,...rowHeights.map(list=>list.reduce((sum,h)=>sum+h,0)));
   const tableH=headH+42+maxBody;
   canvas.width=width;canvas.height=tableTop+tableH+footerH;

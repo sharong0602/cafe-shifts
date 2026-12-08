@@ -76,3 +76,15 @@ th,td{border-color:#e8e0d4}
 .roster-waiters{display:flex;flex-direction:column;gap:4px;min-width:125px}
 .roster-waiters select{width:100%;min-width:120px}
 .roster-table{min-width:390px}
+
+/* Keep roster cells aligned after adding per-hour quantities */
+.roster-table{table-layout:fixed;min-width:420px;width:100%;border-spacing:0}
+.roster-table th,.roster-table td{box-sizing:border-box;padding:5px 4px;vertical-align:middle;text-align:center}
+.roster-table th:nth-child(1),.roster-table td:nth-child(1){width:25%}
+.roster-table th:nth-child(2),.roster-table td:nth-child(2){width:20%}
+.roster-table th:nth-child(3),.roster-table td:nth-child(3){width:55%}
+.roster-table td{min-width:0}
+.roster-table .roster-time{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.roster-table .roster-count{width:100%;min-width:0;max-width:58px;box-sizing:border-box;margin:0 auto}
+.roster-waiters{min-width:0;width:100%}
+.roster-waiters select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}

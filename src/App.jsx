@@ -84,8 +84,8 @@ export default function App(){
    time:row.time||'',
    waiterCount:Number(row.count??row.waiters?.length??2)||0,
    runnerCount:Number(row.runnerCount??row.runners?.length??0)||0,
-   waiterNames:(row.waiters||[]).map(id=>employees.find(e=>e.id===id)?.name||''),
-   runnerNames:(row.runners||[]).map(id=>employees.find(e=>e.id===id)?.name||'')
+   waiterNames:Array.from({length:Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0))},(_,slot)=>employees.find(e=>e.id===row.waiters?.[slot])?.name||''),
+   runnerNames:Array.from({length:Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0))},(_,slot)=>employees.find(e=>e.id===row.runners?.[slot])?.name||'')
   })));
   const width=3500,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
   const lineH=44,headH=100,subHeadH=58;

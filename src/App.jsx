@@ -30,9 +30,14 @@ export default function App(){
   {id:crypto.randomUUID(),time:'17:00',waiters:['','']},
   {id:crypto.randomUUID(),time:'18:00',waiters:['','']}
  ]]));
- const [roster,setRoster]=useState(()=>{try{return JSON.parse(localStorage.getItem('weekly-roster-'+nextWeekStart())||'null')||defaultRoster()}catch{return defaultRoster()}});
+ const normalizeRoster=(saved)=>Object.fromEntries(days.map((_,day)=>[(day),((saved?.[day]||defaultRoster()[day]).map(row=>{
+  const time=(row.time||'').slice(0,5);
+  if(day<5&&(time==='09:00'||time==='16:30'))return {...row,count:1,waiters:(row.waiters||['']).slice(0,1)};
+  return row;
+ }))]));
+ const [roster,setRoster]=useState(()=>{try{return normalizeRoster(JSON.parse(localStorage.getItem('weekly-roster-'+nextWeekStart())||'null')||defaultRoster())}catch{return defaultRoster()}});
  const [rosterWeek,setRosterWeek]=useState(nextWeekStart());
- useEffect(()=>{if(rosterWeek!==managerWeekStart){try{const saved=JSON.parse(localStorage.getItem('weekly-roster-'+managerWeekStart)||'null');setRoster(saved||defaultRoster())}catch{setRoster(defaultRoster())}setRosterWeek(managerWeekStart)}},[managerWeekStart,rosterWeek]);
+ useEffect(()=>{if(rosterWeek!==managerWeekStart){try{const saved=JSON.parse(localStorage.getItem('weekly-roster-'+managerWeekStart)||'null');setRoster(normalizeRoster(saved||defaultRoster()))}catch{setRoster(defaultRoster())}setRosterWeek(managerWeekStart)}},[managerWeekStart,rosterWeek]);
  useEffect(()=>{if(rosterWeek===managerWeekStart){try{localStorage.setItem('weekly-roster-'+managerWeekStart,JSON.stringify(roster))}catch{}}},[roster,rosterWeek,managerWeekStart]);
  const updateRosterRow=(day,rowId,patch)=>setRoster(old=>({...old,[day]:(old[day]||[]).map(row=>row.id===rowId?{...row,...patch}:row)}));
  const updateRosterWaiter=(day,rowId,slot,value)=>setRoster(old=>({...old,[day]:(old[day]||[]).map(row=>row.id===rowId?{...row,waiters:row.waiters.map((v,i)=>i===slot?value:v)}:row)}));

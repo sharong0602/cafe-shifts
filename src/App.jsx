@@ -75,78 +75,101 @@ export default function App(){
  const addRosterRow=day=>setRoster(old=>({...old,[day]:[...(old[day]||[]),{id:crypto.randomUUID(),time:'',waiters:['','']}]}));
  const deleteRosterRow=(day,rowId)=>setRoster(old=>({...old,[day]:(old[day]||[]).filter(row=>row.id!==rowId)}));
  const exportRosterImage=async()=>{
-  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-  const logo=new Image();logo.crossOrigin='anonymous';
-  await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve;logo.src='https://static.wixstatic.com/media/473182_453d79bccd6949c29d156b24a128094c~mv2.png/v1/fill/w_440%2Ch_440%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/473182_453d79bccd6949c29d156b24a128094c~mv2.png';});
-  // One shared employee list per time: waiter and runner slots stay together.
-  // Preserve row order, slot order, and empty slots from the editable roster.
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
   const rowsByDay=days.map((_,dayIndex)=>(roster[dayIndex]||[]).map(row=>{
    const waiterCount=Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0));
    const runnerCount=Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0));
-   const staff=[
-    ...Array.from({length:waiterCount},(_,slot)=>({name:employees.find(e=>e.id===row.waiters?.[slot])?.name||'',role:'waiter'})),
-    ...Array.from({length:runnerCount},(_,slot)=>({name:employees.find(e=>e.id===row.runners?.[slot])?.name||'',role:'runner'}))
+   const slots=[
+    ...Array.from({length:waiterCount},(_,slot)=>row.waiters?.[slot]||''),
+    ...Array.from({length:runnerCount},(_,slot)=>row.runners?.[slot]||'')
    ];
-   return {time:row.time||'',staff};
+   return {time:row.time||'',slots};
   }));
-  const width=3500,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
-  const lineH=44,headH=100;
-  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(78,row.staff.length*lineH+24)));
-  const maxBody=Math.max(280,...rowHeights.map(list=>list.reduce((sum,h)=>sum+h,0)));
+  const width=3500,pad=28,headerTop=210,tableTop=headerTop+35,footerH=105,colW=(width-pad*2)/7;
+  const lineH=42,headH=92;
+  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(68,row.slots.length*lineH+18)));
+  const maxBody=Math.max(220,...rowHeights.map(list=>list.reduce((sum,h)=>sum+h,0)));
   const tableH=headH+maxBody;
-  canvas.width=width;canvas.height=tableTop+tableH+footerH;
-  ctx.fillStyle='#fbf5e9';ctx.fillRect(0,0,width,canvas.height);
-  ctx.strokeStyle='#d9c6a9';ctx.lineWidth=4;ctx.strokeRect(10,10,width-20,canvas.height-20);
-  ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle='#f7ead6';ctx.fillRect(12,12,width-24,headerTop+15);
-  ctx.fillStyle='#4b382b';ctx.font='italic 68px Georgia';ctx.textAlign='left';ctx.fillText('Cafe Gan Sipur',280,115);
-  ctx.font='bold 64px Arial';ctx.textAlign='center';ctx.fillStyle='#59452f';
-  ctx.beginPath();ctx.roundRect(width/2-440,48,880,145,65);ctx.fillStyle='#f2d6b8';ctx.fill();
-  ctx.fillStyle='#59452f';ctx.fillText('סידור עבודה שבועי',width/2,100);
-  ctx.font='bold 34px Arial';ctx.fillText(managerWeekLabel(managerWeekStart),width/2,157);
-  if(logo.naturalWidth&&logo.naturalHeight){
-   const box={x:48,y:24,w:190,h:170},scale=Math.min(box.w/logo.naturalWidth,box.h/logo.naturalHeight);
-   const w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;
-   ctx.drawImage(logo,box.x+(box.w-w)/2,box.y+(box.h-h)/2,w,h);
-  }
-  ctx.fillStyle='#8b9b78';
-  for(let k=0;k<7;k++){const x=width-110-k*28,y=30+k*17;ctx.save();ctx.translate(x,y);ctx.rotate(-.6);ctx.beginPath();ctx.ellipse(0,0,48,15,0,0,Math.PI*2);ctx.fill();ctx.restore();}
-  ctx.fillStyle='#b78c60';ctx.font='72px Georgia';ctx.textAlign='right';ctx.fillText('♡',width-90,145);
-  ctx.fillStyle='#fffdf7';ctx.fillRect(pad,tableTop,width-pad*2,tableH);
-  ctx.strokeStyle='#536b50';ctx.lineWidth=5;ctx.strokeRect(pad,tableTop,width-pad*2,tableH);
+  canvas.width=width;
+  canvas.height=tableTop+tableH+footerH;
+  ctx.fillStyle='#fbf5e9';
+  ctx.fillRect(0,0,width,canvas.height);
+  ctx.strokeStyle='#d9c6a9';
+  ctx.lineWidth=4;
+  ctx.strokeRect(10,10,width-20,canvas.height-20);
+  ctx.direction='rtl';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillStyle='#f7ead6';
+  ctx.fillRect(12,12,width-24,headerTop+10);
+  ctx.fillStyle='#4b382b';
+  ctx.font='italic 58px Georgia';
+  ctx.textAlign='left';
+  ctx.fillText('Cafe Gan Sipur',250,100);
+  ctx.textAlign='center';
+  ctx.font='bold 58px Arial';
+  ctx.fillText('סידור עבודה שבועי',width/2,85);
+  ctx.font='bold 32px Arial';
+  ctx.fillText(managerWeekLabel(managerWeekStart),width/2,145);
+  ctx.fillStyle='#fffdf7';
+  ctx.fillRect(pad,tableTop,width-pad*2,tableH);
   days.forEach((day,dayIndex)=>{
-   const x=width-pad-(dayIndex+1)*colW,rows=rowsByDay[dayIndex],heights=rowHeights[dayIndex];
-   const timeW=colW*.28,staffW=colW-timeW;
-   ctx.fillStyle='#526b50';ctx.fillRect(x,tableTop,colW,headH);
-   ctx.fillStyle='#fffaf0';ctx.font='bold 36px Arial';ctx.fillText(day,x+colW/2,tableTop+34);
-   ctx.font='bold 26px Arial';ctx.fillText(managerDateForDay(dayIndex),x+colW/2,tableTop+73);
+   const x=width-pad-(dayIndex+1)*colW;
+   const rows=rowsByDay[dayIndex];
+   const heights=rowHeights[dayIndex];
+   const timeW=colW*.25;
+   const staffW=colW-timeW;
+   ctx.fillStyle='#526b50';
+   ctx.fillRect(x,tableTop,colW,headH);
+   ctx.fillStyle='#fffaf0';
+   ctx.font='bold 36px Arial';
+   ctx.fillText(day,x+colW/2,tableTop+31);
+   ctx.font='bold 26px Arial';
+   ctx.fillText(managerDateForDay(dayIndex),x+colW/2,tableTop+68);
    let y=tableTop+headH;
-   rows.forEach((row,ri)=>{
-    const h=heights[ri],evening=Number((row.time||'0:0').split(':')[0])>=16;
-    ctx.fillStyle=evening?'#fff0e5':'#f0f4e9';ctx.fillRect(x,y,colW,h);
-    ctx.strokeStyle='#b6b7a2';ctx.lineWidth=2;ctx.strokeRect(x,y,colW,h);
+   rows.forEach((row,index)=>{
+    const h=heights[index];
+    ctx.fillStyle='#fffdf7';
+    ctx.fillRect(x,y,colW,h);
+    ctx.strokeStyle='#c8c1b2';
+    ctx.lineWidth=2;
+    ctx.strokeRect(x,y,colW,h);
     const divider=x+staffW;
-    ctx.beginPath();ctx.moveTo(divider,y);ctx.lineTo(divider,y+h);ctx.stroke();
-    ctx.fillStyle='#59452f';ctx.font='bold 23px Arial';ctx.textAlign='center';
+    ctx.beginPath();
+    ctx.moveTo(divider,y);
+    ctx.lineTo(divider,y+h);
+    ctx.stroke();
+    ctx.fillStyle='#59452f';
+    ctx.font='bold 24px Arial';
+    ctx.textAlign='center';
     ctx.fillText(row.time||'—',divider+timeW/2,y+h/2);
-    row.staff.forEach((person,slot)=>{
-     if(!person.name)return;
-     ctx.fillStyle='#50483e';
-     ctx.font='20px Arial';ctx.textAlign='center';
-     ctx.fillText(person.name,x+staffW/2,y+12+slot*lineH+lineH/2);
+    ctx.fillStyle='#50483e';
+    ctx.font='21px Arial';
+    row.slots.forEach((employeeId,slot)=>{
+     const name=employees.find(employee=>employee.id===employeeId)?.name||'';
+     if(name)ctx.fillText(name,x+staffW/2,y+9+slot*lineH+lineH/2);
     });
     y+=h;
    });
-   if(y<tableTop+tableH){ctx.fillStyle='#fffdf7';ctx.fillRect(x,y,colW,tableTop+tableH-y);}
-   ctx.strokeStyle='#536b50';ctx.lineWidth=3;ctx.strokeRect(x,tableTop,colW,tableH);
+   if(y<tableTop+tableH){
+    ctx.fillStyle='#fffdf7';
+    ctx.fillRect(x,y,colW,tableTop+tableH-y);
+   }
+   ctx.strokeStyle='#536b50';
+   ctx.lineWidth=3;
+   ctx.strokeRect(x,tableTop,colW,tableH);
   });
-  ctx.fillStyle='#f7ead6';ctx.fillRect(12,tableTop+tableH,width-24,footerH-12);
-  ctx.fillStyle='#59452f';ctx.font='italic 43px Georgia';ctx.textAlign='center';ctx.fillText('בהצלחה לכולם!',width/2,tableTop+tableH+73);
-  ctx.font='66px Georgia';ctx.fillText('♡',width/2,tableTop+tableH+125);
-  ctx.fillStyle='#8b9b78';
-  for(let k=0;k<6;k++){ctx.save();ctx.translate(65+k*25,tableTop+tableH+70+k*8);ctx.rotate(.45);ctx.beginPath();ctx.ellipse(0,0,43,13,0,0,Math.PI*2);ctx.fill();ctx.restore();}
-  ctx.fillStyle='#59452f';ctx.font='56px Georgia';ctx.fillText('☕',width-100,tableTop+tableH+80);
-  const link=document.createElement('a');link.download='siddur-avoda.png';link.href=canvas.toDataURL('image/png');link.click();
+  ctx.fillStyle='#f7ead6';
+  ctx.fillRect(12,tableTop+tableH,width-24,footerH-12);
+  ctx.fillStyle='#59452f';
+  ctx.font='italic 38px Georgia';
+  ctx.textAlign='center';
+  ctx.fillText('בהצלחה לכולם!',width/2,tableTop+tableH+52);
+  const link=document.createElement('a');
+  link.download='siddur-avoda.png';
+  link.href=canvas.toDataURL('image/png');
+  link.click();
  };
 
  const [hiddenAvailability,setHiddenAvailability]=useState(()=>{try{return JSON.parse(localStorage.getItem('hiddenAvailability-'+nextWeekStart())||'[]')}catch{return []}});

@@ -78,20 +78,22 @@ export default function App(){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   const logo=new Image();logo.crossOrigin='anonymous';
   await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve;logo.src='https://static.wixstatic.com/media/473182_453d79bccd6949c29d156b24a128094c~mv2.png/v1/fill/w_440%2Ch_440%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/473182_453d79bccd6949c29d156b24a128094c~mv2.png';});
-  // Export each row and each slot exactly as shown in the editable roster.
-  // Keep the original row order and retain empty slots and empty rows.
-  const rowsByDay=days.map((_,dayIndex)=>(roster[dayIndex]||[]).map(row=>({
-   time:row.time||'',
-   waiterCount:Number(row.count??row.waiters?.length??2)||0,
-   runnerCount:Number(row.runnerCount??row.runners?.length??0)||0,
-   waiterNames:Array.from({length:Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0))},(_,slot)=>employees.find(e=>e.id===row.waiters?.[slot])?.name||''),
-   runnerNames:Array.from({length:Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0))},(_,slot)=>employees.find(e=>e.id===row.runners?.[slot])?.name||'')
-  })));
+  // One shared employee list per time: waiter and runner slots stay together.
+  // Preserve row order, slot order, and empty slots from the editable roster.
+  const rowsByDay=days.map((_,dayIndex)=>(roster[dayIndex]||[]).map(row=>{
+   const waiterCount=Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0));
+   const runnerCount=Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0));
+   const staff=[
+    ...Array.from({length:waiterCount},(_,slot)=>({name:employees.find(e=>e.id===row.waiters?.[slot])?.name||'',role:'waiter'})),
+    ...Array.from({length:runnerCount},(_,slot)=>({name:employees.find(e=>e.id===row.runners?.[slot])?.name||'',role:'runner'}))
+   ];
+   return {time:row.time||'',staff};
+  }));
   const width=3500,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
-  const lineH=44,headH=100,subHeadH=58;
-  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(78,Math.max(row.waiterNames.length,row.runnerNames.length)*lineH+24)));
+  const lineH=44,headH=100;
+  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(78,row.staff.length*lineH+24)));
   const maxBody=Math.max(280,...rowHeights.map(list=>list.reduce((sum,h)=>sum+h,0)));
-  const tableH=headH+subHeadH+maxBody;
+  const tableH=headH+maxBody;
   canvas.width=width;canvas.height=tableTop+tableH+footerH;
   ctx.fillStyle='#fbf5e9';ctx.fillRect(0,0,width,canvas.height);
   ctx.strokeStyle='#d9c6a9';ctx.lineWidth=4;ctx.strokeRect(10,10,width-20,canvas.height-20);
@@ -114,31 +116,25 @@ export default function App(){
   ctx.strokeStyle='#536b50';ctx.lineWidth=5;ctx.strokeRect(pad,tableTop,width-pad*2,tableH);
   days.forEach((day,dayIndex)=>{
    const x=width-pad-(dayIndex+1)*colW,rows=rowsByDay[dayIndex],heights=rowHeights[dayIndex];
-   const cols=[.13,.12,.29,.12,.34],bounds=[0];
-   cols.forEach(v=>bounds.push(bounds[bounds.length-1]+v));
+   const timeW=colW*.28,staffW=colW-timeW;
    ctx.fillStyle='#526b50';ctx.fillRect(x,tableTop,colW,headH);
    ctx.fillStyle='#fffaf0';ctx.font='bold 36px Arial';ctx.fillText(day,x+colW/2,tableTop+34);
    ctx.font='bold 26px Arial';ctx.fillText(managerDateForDay(dayIndex),x+colW/2,tableTop+73);
-   const headers=['שעה','כמות מלצרים','שיבוץ מלצרים','כמות ראנרים','שיבוץ ראנרים'];
-   headers.forEach((label,i)=>{
-    const cx=x+colW*(1-(bounds[i]+bounds[i+1])/2);
-    ctx.fillStyle='#f4ead8';ctx.fillRect(x+colW*(1-bounds[i+1]),tableTop+headH,colW*(bounds[i+1]-bounds[i]),subHeadH);
-    ctx.fillStyle='#59452f';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(label,cx,tableTop+headH+subHeadH/2);
-   });
-   let y=tableTop+headH+subHeadH;
+   let y=tableTop+headH;
    rows.forEach((row,ri)=>{
     const h=heights[ri],evening=Number((row.time||'0:0').split(':')[0])>=16;
     ctx.fillStyle=evening?'#fff0e5':'#f0f4e9';ctx.fillRect(x,y,colW,h);
     ctx.strokeStyle='#b6b7a2';ctx.lineWidth=2;ctx.strokeRect(x,y,colW,h);
-    for(let i=1;i<5;i++){const vx=x+colW*(1-bounds[i]);ctx.beginPath();ctx.moveTo(vx,y);ctx.lineTo(vx,y+h);ctx.stroke();}
-    const centers=cols.map((_,i)=>x+colW*(1-(bounds[i]+bounds[i+1])/2));
+    const divider=x+staffW;
+    ctx.beginPath();ctx.moveTo(divider,y);ctx.lineTo(divider,y+h);ctx.stroke();
     ctx.fillStyle='#59452f';ctx.font='bold 23px Arial';ctx.textAlign='center';
-    ctx.fillText(row.time||'—',centers[0],y+h/2);
-    ctx.fillText(String(row.waiterCount),centers[1],y+h/2);
-    ctx.fillText(String(row.runnerCount),centers[3],y+h/2);
-    ctx.fillStyle='#50483e';ctx.font='20px Arial';
-    row.waiterNames.forEach((name,ni)=>{if(name)ctx.fillText(name,centers[2],y+Math.max(23,(h-(row.waiterNames.length-1)*lineH)/2)+ni*lineH);});
-    row.runnerNames.forEach((name,ni)=>{if(name)ctx.fillText(name,centers[4],y+Math.max(23,(h-(row.runnerNames.length-1)*lineH)/2)+ni*lineH);});
+    ctx.fillText(row.time||'—',divider+timeW/2,y+h/2);
+    row.staff.forEach((person,slot)=>{
+     if(!person.name)return;
+     ctx.fillStyle=person.role==='runner'?'#875522':'#365d3b';
+     ctx.font='20px Arial';ctx.textAlign='center';
+     ctx.fillText(person.name,x+staffW/2,y+12+slot*lineH+lineH/2);
+    });
     y+=h;
    });
    if(y<tableTop+tableH){ctx.fillStyle='#fffdf7';ctx.fillRect(x,y,colW,tableTop+tableH-y);}

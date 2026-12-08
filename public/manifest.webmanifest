@@ -12,9 +12,9 @@
   "theme_color": "#526b4f",
   "icons": [
     {
-      "src": "/app-icon.svg",
+      "src": "https://static.wixstatic.com/media/473182_453d79bccd6949c29d156b24a128094c~mv2.png/v1/fill/w_440%2Ch_440%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/473182_453d79bccd6949c29d156b24a128094c~mv2.png",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

@@ -78,14 +78,29 @@ export default function App(){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   const logo=new Image();logo.crossOrigin='anonymous';
   await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve;logo.src='https://static.wixstatic.com/media/473182_453d79bccd6949c29d156b24a128094c~mv2.png/v1/fill/w_440%2Ch_440%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/473182_453d79bccd6949c29d156b24a128094c~mv2.png';});
-  const rowsByDay=days.map((_,dayIndex)=>(roster[dayIndex]||[]).map(row=>{
-   const count=Math.max(0,Math.min(20,row.count??row.waiters?.length??2));
-   const waiters=Array.from({length:count},(_,slot)=>employees.find(e=>e.id===row.waiters?.[slot])?.name).filter(Boolean);
-   const runnerCount=Math.max(0,Math.min(20,row.runnerCount??row.runners?.length??0));
-   const runners=Array.from({length:runnerCount},(_,slot)=>employees.find(e=>e.id===row.runners?.[slot])?.name).filter(Boolean);
-   const exportNames=[...waiters,...runners];
-   return {...row,exportNames};
-  }).filter(row=>row.exportNames.length));
+  const rowsByDay=days.map((_,dayIndex)=>{
+   const sourceRows=roster[dayIndex]||[];
+   const prepared=sourceRows.map(row=>({
+    ...row,
+    waiterNames:(row.waiters||[]).map(id=>employees.find(e=>e.id===id)?.name).filter(Boolean),
+    runnerNames:(row.runners||[]).map(id=>employees.find(e=>e.id===id)?.name).filter(Boolean),
+    exportNames:[]
+   }));
+   for(const shift of ['morning','evening']){
+    const shiftRows=prepared.filter(row=>(Number((row.time||'0:0').split(':')[0])>=16?'evening':'morning')===shift);
+    for(const role of ['waiter','runner']){
+     const allNames=shiftRows.flatMap(row=>role==='waiter'?row.waiterNames:row.runnerNames);
+     let cursor=0;
+     shiftRows.forEach(row=>{
+      const capacity=Math.max(0,Math.min(20,Number(role==='waiter'?(row.count??row.waiters?.length??2):(row.runnerCount??row.runners?.length??0))||0));
+      const picked=allNames.slice(cursor,cursor+capacity);
+      cursor+=picked.length;
+      row.exportNames.push(...picked);
+     });
+    }
+   }
+   return prepared.filter(row=>row.exportNames.length);
+  });
   const width=3000,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
   const lineH=48,headH=100;
   const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(78,row.exportNames.length*lineH+24)));

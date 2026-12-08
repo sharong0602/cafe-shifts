@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "קפה גן סיפור – סידור משמרות",
+  "short_name": "סידור משמרות",
+  "description": "מערכת סידור המשמרות של קפה גן סיפור",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ec",
+  "theme_color": "#526b4f",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

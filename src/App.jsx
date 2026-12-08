@@ -31,8 +31,9 @@ export default function App(){
   {id:crypto.randomUUID(),time:'18:00',waiters:['','']}
  ]]));
  const normalizeRoster=(saved)=>Object.fromEntries(days.map((_,day)=>[(day),((saved?.[day]||defaultRoster()[day]).map(row=>{
-  const time=(row.time||'').slice(0,5);
-  if(day<5&&(time==='09:00'||time==='16:30'))return {...row,count:1,waiters:(row.waiters||['']).slice(0,1)};
+  const match=String(row.time||'').match(/^(\\d{1,2}):(\\d{2})/);
+  const minutes=match?Number(match[1])*60+Number(match[2]):-1;
+  if(day<5&&(minutes===540||minutes===990))return {...row,count:1,waiters:(row.waiters||['']).slice(0,1)};
   return row;
  }))]));
  const [roster,setRoster]=useState(()=>{try{return normalizeRoster(JSON.parse(localStorage.getItem('weekly-roster-'+nextWeekStart())||'null')||defaultRoster())}catch{return defaultRoster()}});

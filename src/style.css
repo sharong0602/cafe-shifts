@@ -131,3 +131,6 @@ th,td{border-color:#e8e0d4}
 .roster-table tbody tr.roster-morning + tr.roster-evening td{
   border-top:3px solid #789574;
 }
+
+
+.roster-slot-control{display:flex;align-items:center;gap:4px;width:100%;min-width:0}.roster-slot-control select{flex:1;min-width:0}.roster-swap-btn{flex:0 0 auto;border:1px solid #8b9b78;border-radius:7px;background:#f7f3e9;color:#40583e;padding:5px 7px;font-size:11px;white-space:nowrap;cursor:pointer}.roster-swap-btn.selected{background:#526b50;color:#fff;border-color:#526b50}

@@ -78,102 +78,75 @@ export default function App(){
   const canvas=document.createElement('canvas');
   const ctx=canvas.getContext('2d');
   const rowsByDay=days.map((_,dayIndex)=>(roster[dayIndex]||[]).map(row=>{
-   const firstGroupCount=Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0));
-   const secondGroupCount=Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0));
-   const employeeCount=firstGroupCount+secondGroupCount;
-   const allEmployees=[
-    ...(row.waiters||[]),
-    ...(row.runners||[])
-   ];
-   const slots=Array.from({length:employeeCount},(_,slot)=>allEmployees[slot]||'');
-   return {time:row.time||'',slots};
+   const waiterCount=Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0));
+   const runnerCount=Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0));
+   return {
+    time:row.time||'',
+    waiterCount,
+    runnerCount,
+    waiters:Array.from({length:waiterCount},(_,slot)=>row.waiters?.[slot]||''),
+    runners:Array.from({length:runnerCount},(_,slot)=>row.runners?.[slot]||'')
+   };
   }));
-  const width=3500,pad=28,headerTop=210,tableTop=headerTop+35,footerH=105,colW=(width-pad*2)/7;
+  const width=4900,pad=28,headerTop=210,tableTop=headerTop+35,footerH=105,colW=(width-pad*2)/7;
   const lineH=42,headH=92;
-  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(68,row.slots.length*lineH+18)));
+  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(68,Math.max(row.waiterCount,row.runnerCount)*lineH+18)));
   const maxBody=Math.max(220,...rowHeights.map(list=>list.reduce((sum,h)=>sum+h,0)));
   const tableH=headH+maxBody;
   canvas.width=width;
   canvas.height=tableTop+tableH+footerH;
-  ctx.fillStyle='#fbf5e9';
-  ctx.fillRect(0,0,width,canvas.height);
-  ctx.strokeStyle='#d9c6a9';
-  ctx.lineWidth=4;
-  ctx.strokeRect(10,10,width-20,canvas.height-20);
-  ctx.direction='rtl';
-  ctx.textAlign='center';
-  ctx.textBaseline='middle';
-  ctx.fillStyle='#f7ead6';
-  ctx.fillRect(12,12,width-24,headerTop+10);
-  ctx.fillStyle='#4b382b';
-  ctx.font='italic 58px Georgia';
-  ctx.textAlign='left';
-  ctx.fillText('Cafe Gan Sipur',250,100);
-  ctx.textAlign='center';
-  ctx.font='bold 58px Arial';
-  ctx.fillText('סידור עבודה שבועי',width/2,85);
-  ctx.font='bold 32px Arial';
-  ctx.fillText(managerWeekLabel(managerWeekStart),width/2,145);
-  ctx.fillStyle='#fffdf7';
-  ctx.fillRect(pad,tableTop,width-pad*2,tableH);
+  ctx.fillStyle='#fbf5e9';ctx.fillRect(0,0,width,canvas.height);
+  ctx.strokeStyle='#d9c6a9';ctx.lineWidth=4;ctx.strokeRect(10,10,width-20,canvas.height-20);
+  ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#f7ead6';ctx.fillRect(12,12,width-24,headerTop+10);
+  ctx.fillStyle='#4b382b';ctx.font='italic 58px Georgia';ctx.textAlign='left';ctx.fillText('Cafe Gan Sipur',250,100);
+  ctx.textAlign='center';ctx.font='bold 58px Arial';ctx.fillText('סידור עבודה שבועי',width/2,85);
+  ctx.font='bold 32px Arial';ctx.fillText(managerWeekLabel(managerWeekStart),width/2,145);
+  ctx.fillStyle='#fffdf7';ctx.fillRect(pad,tableTop,width-pad*2,tableH);
   days.forEach((day,dayIndex)=>{
    const x=width-pad-(dayIndex+1)*colW;
-   const rows=rowsByDay[dayIndex];
-   const heights=rowHeights[dayIndex];
-   const timeW=colW*.25;
-   const staffW=colW-timeW;
-   ctx.fillStyle='#526b50';
-   ctx.fillRect(x,tableTop,colW,headH);
-   ctx.fillStyle='#fffaf0';
-   ctx.font='bold 36px Arial';
-   ctx.fillText(day,x+colW/2,tableTop+31);
-   ctx.font='bold 26px Arial';
-   ctx.fillText(managerDateForDay(dayIndex),x+colW/2,tableTop+68);
+   const rows=rowsByDay[dayIndex],heights=rowHeights[dayIndex];
+   const widths=[.16,.12,.28,.12,.32].map(v=>colW*v);
+   const labels=['שעה','כמות','שיבוץ מלצרים','כמות','שיבוץ ראנרים'];
+   ctx.fillStyle='#526b50';ctx.fillRect(x,tableTop,colW,headH);
+   ctx.fillStyle='#fffaf0';ctx.font='bold 36px Arial';ctx.fillText(day,x+colW/2,tableTop+31);
+   ctx.font='bold 26px Arial';ctx.fillText(managerDateForDay(dayIndex),x+colW/2,tableTop+68);
    let y=tableTop+headH;
    rows.forEach((row,index)=>{
     const h=heights[index];
-    ctx.fillStyle='#fffdf7';
-    ctx.fillRect(x,y,colW,h);
-    ctx.strokeStyle='#c8c1b2';
-    ctx.lineWidth=2;
-    ctx.strokeRect(x,y,colW,h);
-    const divider=x+staffW;
-    ctx.beginPath();
-    ctx.moveTo(divider,y);
-    ctx.lineTo(divider,y+h);
-    ctx.stroke();
-    ctx.fillStyle='#59452f';
-    ctx.font='bold 24px Arial';
-    ctx.textAlign='center';
-    ctx.fillText(row.time||'—',divider+timeW/2,y+h/2);
-    ctx.fillStyle='#50483e';
-    ctx.font='21px Arial';
-    row.slots.forEach((employeeId,slot)=>{
-     const name=employees.find(employee=>employee.id===employeeId)?.name||'';
-     if(name)ctx.fillText(name,x+staffW/2,y+9+slot*lineH+lineH/2);
+    ctx.fillStyle='#fffdf7';ctx.fillRect(x,y,colW,h);
+    ctx.strokeStyle='#c8c1b2';ctx.lineWidth=2;ctx.strokeRect(x,y,colW,h);
+    let cursor=x;
+    const cells=[
+     {label:row.time||'—'},
+     {label:String(row.waiterCount)},
+     {slots:row.waiters},
+     {label:String(row.runnerCount)},
+     {slots:row.runners}
+    ];
+    cells.forEach((cell,cellIndex)=>{
+     const w=widths[cellIndex];
+     if(cellIndex>0){ctx.beginPath();ctx.moveTo(cursor,y);ctx.lineTo(cursor,y+h);ctx.stroke();}
+     if(cell.label!==undefined){
+      ctx.fillStyle='#59452f';ctx.font='bold 24px Arial';ctx.fillText(cell.label,cursor+w/2,y+h/2);
+     }else{
+      ctx.fillStyle='#50483e';ctx.font='21px Arial';
+      cell.slots.forEach((employeeId,slot)=>{
+       const name=employees.find(employee=>employee.id===employeeId)?.name||'';
+       ctx.fillText(name,cursor+w/2,y+9+slot*lineH+lineH/2);
+      });
+     }
+     cursor+=w;
     });
     y+=h;
    });
-   if(y<tableTop+tableH){
-    ctx.fillStyle='#fffdf7';
-    ctx.fillRect(x,y,colW,tableTop+tableH-y);
-   }
-   ctx.strokeStyle='#536b50';
-   ctx.lineWidth=3;
-   ctx.strokeRect(x,tableTop,colW,tableH);
+   if(y<tableTop+tableH){ctx.fillStyle='#fffdf7';ctx.fillRect(x,y,colW,tableTop+tableH-y);}
+   ctx.strokeStyle='#536b50';ctx.lineWidth=3;ctx.strokeRect(x,tableTop,colW,tableH);
   });
-  ctx.fillStyle='#f7ead6';
-  ctx.fillRect(12,tableTop+tableH,width-24,footerH-12);
-  ctx.fillStyle='#59452f';
-  ctx.font='italic 38px Georgia';
-  ctx.textAlign='center';
-  ctx.fillText('בהצלחה לכולם!',width/2,tableTop+tableH+52);
-  const link=document.createElement('a');
-  link.download='siddur-avoda.png';
-  link.href=canvas.toDataURL('image/png');
-  link.click();
+  ctx.fillStyle='#f7ead6';ctx.fillRect(12,tableTop+tableH,width-24,footerH-12);
+  ctx.fillStyle='#59452f';ctx.font='italic 38px Georgia';ctx.textAlign='center';ctx.fillText('בהצלחה לכולם!',width/2,tableTop+tableH+52);
+  const link=document.createElement('a');link.download='siddur-avoda.png';link.href=canvas.toDataURL('image/png');link.click();
  };
-
  const [hiddenAvailability,setHiddenAvailability]=useState(()=>{try{return JSON.parse(localStorage.getItem('hiddenAvailability-'+nextWeekStart())||'[]')}catch{return []}});
  const hideFromAvailability=(day,shift,id)=>setHiddenAvailability(old=>{const key=`${day}-${shift}-${id}`;const next=[...new Set([...old,key])];localStorage.setItem('hiddenAvailability-'+managerWeekStart,JSON.stringify(next));return next});
  const restoreAvailability=key=>setHiddenAvailability(old=>{const next=old.filter(x=>x!==key);localStorage.setItem('hiddenAvailability-'+managerWeekStart,JSON.stringify(next));return next});

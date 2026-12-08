@@ -84,7 +84,7 @@ export default function App(){
    const runnerCount=Math.max(0,Math.min(20,row.runnerCount??row.runners?.length??0));
    const runners=Array.from({length:runnerCount},(_,slot)=>employees.find(e=>e.id===row.runners?.[slot])?.name).filter(Boolean);
    const exportNames=[...waiters,...runners];
-   return {...row,exportNames:row.time==='16:00'?exportNames.slice(0,2):exportNames};
+   return {...row,exportNames};
   }).filter(row=>row.exportNames.length));
   const width=3000,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
   const lineH=48,headH=100;

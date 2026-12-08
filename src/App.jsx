@@ -70,8 +70,10 @@ export default function App(){
  };
  const addRosterRow=day=>setRoster(old=>({...old,[day]:[...(old[day]||[]),{id:crypto.randomUUID(),time:'',waiters:['','']}]}));
  const deleteRosterRow=(day,rowId)=>setRoster(old=>({...old,[day]:(old[day]||[]).filter(row=>row.id!==rowId)}));
- const exportRosterImage=()=>{
+ const exportRosterImage=async()=>{
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  const logo=new Image();logo.crossOrigin='anonymous';
+  await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve;logo.src='https://static.wixstatic.com/media/473182_453d79bccd6949c29d156b24a128094c~mv2.png/v1/fill/w_440%2Ch_440%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/473182_453d79bccd6949c29d156b24a128094c~mv2.png';});
   const rowsByDay=days.map((_,dayIndex)=>(roster[dayIndex]||[]).map(row=>{
    const count=Math.max(0,Math.min(20,row.count??row.waiters?.length??2));
    const waiters=Array.from({length:count},(_,slot)=>employees.find(e=>e.id===row.waiters?.[slot])?.name).filter(Boolean);
@@ -96,11 +98,12 @@ export default function App(){
   ctx.beginPath();ctx.roundRect(width/2-440,48,880,145,65);ctx.fillStyle='#f2d6b8';ctx.fill();
   ctx.fillStyle='#59452f';ctx.fillText('סידור עבודה שבועי',width/2,100);
   ctx.font='bold 34px Arial';ctx.fillText(managerWeekLabel(managerWeekStart),width/2,157);
-  // simple coffee cup emblem
-  ctx.strokeStyle='#59452f';ctx.lineWidth=8;ctx.beginPath();ctx.roundRect(55,68,95,66,18);ctx.stroke();
-  ctx.beginPath();ctx.arc(158,101,23,-Math.PI/2,Math.PI/2);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(75,53);ctx.bezierCurveTo(50,20,100,25,88,5);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(112,53);ctx.bezierCurveTo(90,20,140,25,128,5);ctx.stroke();
+  // official cafe logo, fitted proportionally without stretching
+  if(logo.naturalWidth&&logo.naturalHeight){
+   const box={x:48,y:24,w:190,h:170},scale=Math.min(box.w/logo.naturalWidth,box.h/logo.naturalHeight);
+   const w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;
+   ctx.drawImage(logo,box.x+(box.w-w)/2,box.y+(box.h-h)/2,w,h);
+  }
   ctx.fillStyle='#8b9b78';
   for(let k=0;k<7;k++){const x=width-110-k*28,y=30+k*17;ctx.save();ctx.translate(x,y);ctx.rotate(-.6);ctx.beginPath();ctx.ellipse(0,0,48,15,0,0,Math.PI*2);ctx.fill();ctx.restore();}
   ctx.fillStyle='#b78c60';ctx.font='72px Georgia';ctx.textAlign='right';ctx.fillText('♡',width-90,145);

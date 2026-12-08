@@ -131,7 +131,7 @@ export default function App(){
     ctx.fillText(row.time||'—',divider+timeW/2,y+h/2);
     row.staff.forEach((person,slot)=>{
      if(!person.name)return;
-     ctx.fillStyle=person.role==='runner'?'#875522':'#365d3b';
+     ctx.fillStyle='#50483e';
      ctx.font='20px Arial';ctx.textAlign='center';
      ctx.fillText(person.name,x+staffW/2,y+12+slot*lineH+lineH/2);
     });

@@ -50,7 +50,7 @@ export default function App(){
    for(const shift of ['morning','evening']){
     const shiftRows=rows.filter(row=>(Number((row.time||'0:0').split(':')[0])>=16?'evening':'morning')===shift);
     for(const role of ['waiter','runner']){
-     const ids=cell(day,shift,role);let cursor=0;
+     const ids=employees.filter(emp=>emp.active!==false&&!emp.archived&&(role==='waiter'?emp.role!=='ראנר/ית':emp.role==='ראנר/ית')&&cell(day,shift,role).includes(emp.id)).map(emp=>emp.id);let cursor=0;
      shiftRows.forEach(row=>{
       const capacity=role==='waiter'?Math.max(0,Number(row.count??row.waiters?.length??2)):1;
       const picked=ids.slice(cursor,cursor+capacity);cursor+=picked.length;

@@ -91,3 +91,26 @@ th,td{border-color:#e8e0d4}
 
 .roster-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .roster-actions .textbtn{font-size:12px;padding:8px 7px}
+
+/* Compact weekly roster layout on phones */
+@media(max-width:599px){
+  .roster-panel{padding:10px}
+  .roster-panel .panel-heading-row{align-items:flex-start;flex-direction:column;gap:8px}
+  .roster-panel .panel-heading-row h2{font-size:16px}
+  .roster-panel .panel-heading-row .muted{font-size:10px;margin:3px 0}
+  .roster-actions{width:100%;gap:3px}
+  .roster-actions .textbtn{font-size:11px;padding:6px 7px}
+  .roster-day{margin-top:10px}
+  .roster-day h3{font-size:13px;margin:8px 0 5px}
+  .roster-table{min-width:0!important;width:100%;font-size:9px}
+  .roster-table th,.roster-table td{padding:3px 2px;font-size:9px}
+  .roster-table th:nth-child(1),.roster-table td:nth-child(1){width:25%}
+  .roster-table th:nth-child(2),.roster-table td:nth-child(2){width:22%}
+  .roster-table th:nth-child(3),.roster-table td:nth-child(3){width:53%}
+  .roster-table .roster-time{font-size:10px;padding:4px 1px;height:32px}
+  .roster-table .roster-count{font-size:10px;padding:4px 1px;height:30px}
+  .roster-waiters{gap:3px}
+  .roster-waiters select{font-size:10px;padding:5px 2px;margin-top:0;height:30px;border-radius:7px}
+  .roster-add-row{font-size:11px;padding:6px 8px}
+  .roster-panel .hint{font-size:10px}
+}

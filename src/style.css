@@ -88,3 +88,6 @@ th,td{border-color:#e8e0d4}
 .roster-table .roster-count{width:100%;min-width:0;max-width:58px;box-sizing:border-box;margin:0 auto}
 .roster-waiters{min-width:0;width:100%}
 .roster-waiters select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+
+.roster-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.roster-actions .textbtn{font-size:12px;padding:8px 7px}

@@ -93,7 +93,7 @@ export default function App(){
   ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
   // warm illustrated header
   ctx.fillStyle='#f7ead6';ctx.fillRect(12,12,width-24,headerTop+15);
-  ctx.fillStyle='#4b382b';ctx.font='italic 68px Georgia';ctx.textAlign='left';ctx.fillText('Cafe Gan Sipur',130,115);
+  ctx.fillStyle='#4b382b';ctx.font='italic 68px Georgia';ctx.textAlign='left';ctx.fillText('Cafe Gan Sipur',280,115);
   ctx.font='bold 64px Arial';ctx.textAlign='center';ctx.fillStyle='#59452f';
   ctx.beginPath();ctx.roundRect(width/2-440,48,880,145,65);ctx.fillStyle='#f2d6b8';ctx.fill();
   ctx.fillStyle='#59452f';ctx.fillText('סידור עבודה שבועי',width/2,100);

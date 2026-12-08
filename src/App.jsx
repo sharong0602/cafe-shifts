@@ -81,23 +81,41 @@ export default function App(){
   const rowsByDay=days.map((_,dayIndex)=>{
    const prepared=(roster[dayIndex]||[]).map(row=>({
     ...row,
-    waiterNames:(row.waiters||[]).map(id=>employees.find(e=>e.id===id)?.name).filter(Boolean),
-    runnerNames:(row.runners||[]).map(id=>employees.find(e=>e.id===id)?.name).filter(Boolean),
+    waiterIds:(row.waiters||[]).filter(Boolean),
+    runnerIds:(row.runners||[]).filter(Boolean),
     exportNames:[]
-   }));
-   prepared.forEach(row=>{
-    const waiterCapacity=Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0));
-    const runnerCapacity=Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0));
-    // Export each row exactly as assigned in the roster. Never move staff between times or shifts.
-    row.exportNames=[
-     ...row.waiterNames.slice(0,waiterCapacity),
-     ...row.runnerNames.slice(0,runnerCapacity)
-    ];
-   });
-   return prepared.filter(row=>row.exportNames.length).sort((a,b)=>{
+   })).sort((a,b)=>{
     const [ah,am]=String(a.time||'0:0').split(':').map(Number),[bh,bm]=String(b.time||'0:0').split(':').map(Number);
     return (ah*60+(am||0))-(bh*60+(bm||0));
    });
+   // Collect the assigned employees in time order, separately for each shift and role.
+   // Then fill each row up to its configured capacity, so overflow at 16:00
+   // continues into 16:30 (or the next configured time) rather than staying at 16:00.
+   for(const shift of ['morning','evening']){
+    const shiftRows=prepared.filter(row=>{
+     const [hour,minute]=String(row.time||'0:0').split(':').map(Number);
+     return (hour*60+(minute||0)>=960?'evening':'morning')===shift;
+    });
+    for(const role of ['waiter','runner']){
+     const field=role==='waiter'?'waiterIds':'runnerIds';
+     const orderedIds=[];
+     const seen=new Set();
+     shiftRows.forEach(row=>(row[field]||[]).forEach(id=>{
+      if(!seen.has(id)){seen.add(id);orderedIds.push(id);}
+     }));
+     let cursor=0;
+     shiftRows.forEach(row=>{
+      const capacity=Math.max(0,Math.min(20,Number(role==='waiter'?(row.count??row.waiters?.length??2):(row.runnerCount??row.runners?.length??0))||0));
+      const ids=orderedIds.slice(cursor,cursor+capacity);
+      cursor+=ids.length;
+      ids.forEach(id=>{
+       const employee=employees.find(e=>e.id===id);
+       if(employee)row.exportNames.push(employee.name);
+      });
+     });
+    }
+   }
+   return prepared.filter(row=>row.exportNames.length);
   });
   const width=3000,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
   const lineH=48,headH=100;

@@ -68,6 +68,6 @@ th,td{border-color:#e8e0d4}
 .name-chip.role-waiter{background:#eef4eb;border-color:#cbdac5;color:#496449}
 .name-chip.role-runner{background:#fcf1e4;border-color:#e8cfad;color:#8a6237}
 
-.submission-person-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.submission-person-heading>b{flex:1}.availability-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:10px 0}.availability-edit-grid label{font-size:12px;margin:4px 0}.availability-edit-grid select{padding:8px;font-size:12px;margin-top:4px}
+.submission-person-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.submission-person-heading>div:first-child{display:flex;flex-direction:column;gap:4px}.submission-updated-at{display:block;margin-top:2px}.submission-person-heading>b{flex:1}.availability-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:10px 0}.availability-edit-grid label{font-size:12px;margin:4px 0}.availability-edit-grid select{padding:8px;font-size:12px;margin-top:4px}
 
 .delete-hidden-availability{border:0;background:#f6eee8;color:#9a6248;border-radius:50%;width:28px;height:28px;min-width:28px;display:grid;place-items:center;padding:0}.delete-hidden-availability:hover{background:#f0dfd5;color:#85452f}

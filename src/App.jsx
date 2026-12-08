@@ -78,62 +78,30 @@ export default function App(){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   const logo=new Image();logo.crossOrigin='anonymous';
   await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve;logo.src='https://static.wixstatic.com/media/473182_453d79bccd6949c29d156b24a128094c~mv2.png/v1/fill/w_440%2Ch_440%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/473182_453d79bccd6949c29d156b24a128094c~mv2.png';});
-  const rowsByDay=days.map((_,dayIndex)=>{
-   const prepared=(roster[dayIndex]||[]).map(row=>({
-    ...row,
-    waiterIds:(row.waiters||[]).filter(Boolean),
-    runnerIds:(row.runners||[]).filter(Boolean),
-    exportNames:[]
-   })).sort((a,b)=>{
-    const [ah,am]=String(a.time||'0:0').split(':').map(Number),[bh,bm]=String(b.time||'0:0').split(':').map(Number);
-    return (ah*60+(am||0))-(bh*60+(bm||0));
-   });
-   // Collect the assigned employees in time order, separately for each shift and role.
-   // Then fill each row up to its configured capacity, so overflow at 16:00
-   // continues into 16:30 (or the next configured time) rather than staying at 16:00.
-   for(const shift of ['morning','evening']){
-    const shiftRows=prepared.filter(row=>{
-     const [hour,minute]=String(row.time||'0:0').split(':').map(Number);
-     return (hour*60+(minute||0)>=960?'evening':'morning')===shift;
-    });
-    for(const role of ['waiter','runner']){
-     const field=role==='waiter'?'waiterIds':'runnerIds';
-     const orderedIds=[];
-     const seen=new Set();
-     shiftRows.forEach(row=>(row[field]||[]).forEach(id=>{
-      if(!seen.has(id)){seen.add(id);orderedIds.push(id);}
-     }));
-     let cursor=0;
-     shiftRows.forEach(row=>{
-      const capacity=Math.max(0,Math.min(20,Number(role==='waiter'?(row.count??row.waiters?.length??2):(row.runnerCount??row.runners?.length??0))||0));
-      const ids=orderedIds.slice(cursor,cursor+capacity);
-      cursor+=ids.length;
-      ids.forEach(id=>{
-       const employee=employees.find(e=>e.id===id);
-       if(employee)row.exportNames.push(employee.name);
-      });
-     });
-    }
-   }
-   return prepared.filter(row=>row.exportNames.length);
-  });
-  const width=3000,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
-  const lineH=48,headH=100;
-  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(78,row.exportNames.length*lineH+24)));
+  // Export each row and each slot exactly as shown in the editable roster.
+  // Keep the original row order and retain empty slots and empty rows.
+  const rowsByDay=days.map((_,dayIndex)=>(roster[dayIndex]||[]).map(row=>({
+   time:row.time||'',
+   waiterCount:Number(row.count??row.waiters?.length??2)||0,
+   runnerCount:Number(row.runnerCount??row.runners?.length??0)||0,
+   waiterNames:(row.waiters||[]).map(id=>employees.find(e=>e.id===id)?.name||''),
+   runnerNames:(row.runners||[]).map(id=>employees.find(e=>e.id===id)?.name||'')
+  })));
+  const width=3500,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
+  const lineH=44,headH=100,subHeadH=58;
+  const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(78,Math.max(row.waiterNames.length,row.runnerNames.length)*lineH+24)));
   const maxBody=Math.max(280,...rowHeights.map(list=>list.reduce((sum,h)=>sum+h,0)));
-  const tableH=headH+42+maxBody;
+  const tableH=headH+subHeadH+maxBody;
   canvas.width=width;canvas.height=tableTop+tableH+footerH;
   ctx.fillStyle='#fbf5e9';ctx.fillRect(0,0,width,canvas.height);
   ctx.strokeStyle='#d9c6a9';ctx.lineWidth=4;ctx.strokeRect(10,10,width-20,canvas.height-20);
   ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
-  // warm illustrated header
   ctx.fillStyle='#f7ead6';ctx.fillRect(12,12,width-24,headerTop+15);
   ctx.fillStyle='#4b382b';ctx.font='italic 68px Georgia';ctx.textAlign='left';ctx.fillText('Cafe Gan Sipur',280,115);
   ctx.font='bold 64px Arial';ctx.textAlign='center';ctx.fillStyle='#59452f';
   ctx.beginPath();ctx.roundRect(width/2-440,48,880,145,65);ctx.fillStyle='#f2d6b8';ctx.fill();
   ctx.fillStyle='#59452f';ctx.fillText('סידור עבודה שבועי',width/2,100);
   ctx.font='bold 34px Arial';ctx.fillText(managerWeekLabel(managerWeekStart),width/2,157);
-  // official cafe logo, fitted proportionally without stretching
   if(logo.naturalWidth&&logo.naturalHeight){
    const box={x:48,y:24,w:190,h:170},scale=Math.min(box.w/logo.naturalWidth,box.h/logo.naturalHeight);
    const w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;
@@ -142,34 +110,40 @@ export default function App(){
   ctx.fillStyle='#8b9b78';
   for(let k=0;k<7;k++){const x=width-110-k*28,y=30+k*17;ctx.save();ctx.translate(x,y);ctx.rotate(-.6);ctx.beginPath();ctx.ellipse(0,0,48,15,0,0,Math.PI*2);ctx.fill();ctx.restore();}
   ctx.fillStyle='#b78c60';ctx.font='72px Georgia';ctx.textAlign='right';ctx.fillText('♡',width-90,145);
-  // table frame
   ctx.fillStyle='#fffdf7';ctx.fillRect(pad,tableTop,width-pad*2,tableH);
   ctx.strokeStyle='#536b50';ctx.lineWidth=5;ctx.strokeRect(pad,tableTop,width-pad*2,tableH);
   days.forEach((day,dayIndex)=>{
    const x=width-pad-(dayIndex+1)*colW,rows=rowsByDay[dayIndex],heights=rowHeights[dayIndex];
+   const cols=[.13,.12,.29,.12,.34],bounds=[0];
+   cols.forEach(v=>bounds.push(bounds[bounds.length-1]+v));
    ctx.fillStyle='#526b50';ctx.fillRect(x,tableTop,colW,headH);
-   ctx.fillStyle='#fffaf0';ctx.font='bold 36px Arial';ctx.textAlign='center';ctx.fillText(day,x+colW/2,tableTop+34);
+   ctx.fillStyle='#fffaf0';ctx.font='bold 36px Arial';ctx.fillText(day,x+colW/2,tableTop+34);
    ctx.font='bold 26px Arial';ctx.fillText(managerDateForDay(dayIndex),x+colW/2,tableTop+73);
-   ctx.fillStyle='#f4ead8';ctx.fillRect(x,tableTop+headH-1,colW,42);
-   ctx.fillStyle='#59452f';ctx.font='bold 23px Arial';
-   ctx.fillText('עובד/ת',x+colW*.36,tableTop+headH+21);
-   ctx.fillText('שעה',x+colW*.83,tableTop+headH+21);
-   let y=tableTop+headH+42;
+   const headers=['שעה','כמות מלצרים','שיבוץ מלצרים','כמות ראנרים','שיבוץ ראנרים'];
+   headers.forEach((label,i)=>{
+    const cx=x+colW*(1-(bounds[i]+bounds[i+1])/2);
+    ctx.fillStyle='#f4ead8';ctx.fillRect(x+colW*(1-bounds[i+1]),tableTop+headH,colW*(bounds[i+1]-bounds[i]),subHeadH);
+    ctx.fillStyle='#59452f';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(label,cx,tableTop+headH+subHeadH/2);
+   });
+   let y=tableTop+headH+subHeadH;
    rows.forEach((row,ri)=>{
     const h=heights[ri],evening=Number((row.time||'0:0').split(':')[0])>=16;
     ctx.fillStyle=evening?'#fff0e5':'#f0f4e9';ctx.fillRect(x,y,colW,h);
     ctx.strokeStyle='#b6b7a2';ctx.lineWidth=2;ctx.strokeRect(x,y,colW,h);
-    ctx.beginPath();ctx.moveTo(x+colW*.67,y);ctx.lineTo(x+colW*.67,y+h);ctx.stroke();
-    ctx.fillStyle='#59452f';ctx.font='bold 24px Arial';ctx.textAlign='center';
-    ctx.fillText(row.time||'—',x+colW*.835,y+h/2);
-    ctx.fillStyle='#50483e';ctx.font='22px Arial';
-    row.exportNames.forEach((name,ni)=>ctx.fillText(name,x+colW*.335,y+Math.max(25,(h-(row.exportNames.length-1)*lineH)/2)+ni*lineH));
+    for(let i=1;i<5;i++){const vx=x+colW*(1-bounds[i]);ctx.beginPath();ctx.moveTo(vx,y);ctx.lineTo(vx,y+h);ctx.stroke();}
+    const centers=cols.map((_,i)=>x+colW*(1-(bounds[i]+bounds[i+1])/2));
+    ctx.fillStyle='#59452f';ctx.font='bold 23px Arial';ctx.textAlign='center';
+    ctx.fillText(row.time||'—',centers[0],y+h/2);
+    ctx.fillText(String(row.waiterCount),centers[1],y+h/2);
+    ctx.fillText(String(row.runnerCount),centers[3],y+h/2);
+    ctx.fillStyle='#50483e';ctx.font='20px Arial';
+    row.waiterNames.forEach((name,ni)=>{if(name)ctx.fillText(name,centers[2],y+Math.max(23,(h-(row.waiterNames.length-1)*lineH)/2)+ni*lineH);});
+    row.runnerNames.forEach((name,ni)=>{if(name)ctx.fillText(name,centers[4],y+Math.max(23,(h-(row.runnerNames.length-1)*lineH)/2)+ni*lineH);});
     y+=h;
    });
    if(y<tableTop+tableH){ctx.fillStyle='#fffdf7';ctx.fillRect(x,y,colW,tableTop+tableH-y);}
    ctx.strokeStyle='#536b50';ctx.lineWidth=3;ctx.strokeRect(x,tableTop,colW,tableH);
   });
-  // footer decoration and message
   ctx.fillStyle='#f7ead6';ctx.fillRect(12,tableTop+tableH,width-24,footerH-12);
   ctx.fillStyle='#59452f';ctx.font='italic 43px Georgia';ctx.textAlign='center';ctx.fillText('בהצלחה לכולם!',width/2,tableTop+tableH+73);
   ctx.font='66px Georgia';ctx.fillText('♡',width/2,tableTop+tableH+125);

@@ -72,30 +72,36 @@ export default function App(){
  const deleteRosterRow=(day,rowId)=>setRoster(old=>({...old,[day]:(old[day]||[]).filter(row=>row.id!==rowId)}));
  const exportRosterImage=()=>{
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-  const width=2400,pad=70,gap=18,colW=(width-pad*2-gap*6)/7,rowH=92,headH=190;
-  const maxRows=Math.max(1,...days.map((_,i)=>(roster[i]||[]).length));
+  const rowsByDay=days.map((_,dayIndex)=>(roster[dayIndex]||[]).map(row=>{
+   const count=Math.max(0,Math.min(20,row.count??row.waiters?.length??2));
+   const waiters=Array.from({length:count},(_,slot)=>employees.find(e=>e.id===row.waiters?.[slot])?.name).filter(Boolean);
+   const runnerCount=Math.max(0,Math.min(20,row.runnerCount??row.runners?.length??0));
+   const runners=Array.from({length:runnerCount},(_,slot)=>employees.find(e=>e.id===row.runners?.[slot])?.name).filter(Boolean);
+   return {...row,exportWaiters:waiters,exportRunners:runners};
+  }).filter(row=>row.exportWaiters.length||row.exportRunners.length));
+  const width=2400,pad=70,gap=18,colW=(width-pad*2-gap*6)/7,rowH=112,headH=190;
+  const maxRows=Math.max(1,...rowsByDay.map(rows=>rows.length));
   canvas.width=width;canvas.height=pad*2+headH+maxRows*rowH;
   ctx.fillStyle='#f7f4ec';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.direction='rtl';ctx.textAlign='center';
   ctx.fillStyle='#365d3b';ctx.font='bold 54px Arial';ctx.fillText('סידור עבודה שבועי',width/2,105);
   ctx.fillStyle='#776b5e';ctx.font='28px Arial';ctx.fillText(managerWeekLabel(managerWeekStart),width/2,153);
   days.forEach((day,dayIndex)=>{
+   const rows=rowsByDay[dayIndex];
    const x=width-pad-colW-dayIndex*(colW+gap),y=pad+headH-35;
-   ctx.fillStyle='#fffdf8';ctx.beginPath();ctx.roundRect(x,y,colW,maxRows*rowH+130,20);ctx.fill();
+   ctx.fillStyle='#fffdf8';ctx.beginPath();ctx.roundRect(x,y,colW,Math.max(1,rows.length)*rowH+130,20);ctx.fill();
    ctx.fillStyle='#e6eee1';ctx.beginPath();ctx.roundRect(x,y,colW,78,18);ctx.fill();
    ctx.fillStyle='#365d3b';ctx.font='bold 30px Arial';ctx.fillText(day,x+colW/2,y+38);
    ctx.fillStyle='#756b5f';ctx.font='22px Arial';ctx.fillText(managerDateForDay(dayIndex),x+colW/2,y+66);
-   (roster[dayIndex]||[]).forEach((row,ri)=>{
+   rows.forEach((row,ri)=>{
     const ry=y+92+ri*rowH,evening=Number((row.time||'0:0').split(':')[0])>=16;
     ctx.fillStyle=evening?'#fff0e5':'#f0f5ed';ctx.fillRect(x+8,ry,colW-16,rowH-7);
-    ctx.fillStyle='#594437';ctx.font='bold 25px Arial';ctx.fillText(row.time||'—',x+colW/2,ry+30);
-    const count=Math.max(0,Math.min(20,row.count??row.waiters?.length??2));
-    const names=Array.from({length:count},(_,slot)=>employees.find(e=>e.id===row.waiters?.[slot])?.name||'________');
-    ctx.fillStyle='#62594f';ctx.font='19px Arial';ctx.fillText(names.join(' · ')||'ללא שיבוץ',x+colW/2,ry+62);
+    ctx.fillStyle='#594437';ctx.font='bold 25px Arial';ctx.fillText(row.time||'—',x+colW/2,ry+28);
+    const names=[...row.exportWaiters,...row.exportRunners];
+    ctx.fillStyle='#62594f';ctx.font='19px Arial';ctx.fillText(names.join(' · '),x+colW/2,ry+68);
    });
   });
   const link=document.createElement('a');link.download='siddur-avoda.png';link.href=canvas.toDataURL('image/png');link.click();
  };
-
 
  const [hiddenAvailability,setHiddenAvailability]=useState(()=>{try{return JSON.parse(localStorage.getItem('hiddenAvailability-'+nextWeekStart())||'[]')}catch{return []}});
  const hideFromAvailability=(day,shift,id)=>setHiddenAvailability(old=>{const key=`${day}-${shift}-${id}`;const next=[...new Set([...old,key])];localStorage.setItem('hiddenAvailability-'+managerWeekStart,JSON.stringify(next));return next});

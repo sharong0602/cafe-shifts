@@ -85,22 +85,15 @@ export default function App(){
     runnerNames:(row.runners||[]).map(id=>employees.find(e=>e.id===id)?.name).filter(Boolean),
     exportNames:[]
    }));
-   for(const shift of ['morning','evening']){
-    const minutesOf=row=>{const [hours,minutes]=String(row.time||'0:0').split(':').map(Number);return (hours||0)*60+(minutes||0);};
-    const shiftRows=prepared.filter(row=>(minutesOf(row)>=960?'evening':'morning')===shift)
-     .sort((a,b)=>minutesOf(a)-minutesOf(b));
-    for(const role of ['waiter','runner']){
-     const allNames=shiftRows.flatMap(row=>role==='waiter'?row.waiterNames:row.runnerNames);
-     let cursor=0;
-     shiftRows.forEach(row=>{
-      const rawCapacity=role==='waiter'?(row.count??row.waiters?.length??2):(row.runnerCount??row.runners?.length??0);
-      const capacity=Math.max(0,Math.min(20,Number(rawCapacity)||0));
-      const picked=allNames.slice(cursor,cursor+capacity);
-      cursor+=picked.length;
-      row.exportNames.push(...picked);
-     });
-    }
-   }
+   prepared.forEach(row=>{
+    const waiterCapacity=Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0));
+    const runnerCapacity=Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0));
+    // Export each row exactly as assigned in the roster. Never move staff between times or shifts.
+    row.exportNames=[
+     ...row.waiterNames.slice(0,waiterCapacity),
+     ...row.runnerNames.slice(0,runnerCapacity)
+    ];
+   });
    return prepared.filter(row=>row.exportNames.length).sort((a,b)=>{
     const [ah,am]=String(a.time||'0:0').split(':').map(Number),[bh,bm]=String(b.time||'0:0').split(':').map(Number);
     return (ah*60+(am||0))-(bh*60+(bm||0));

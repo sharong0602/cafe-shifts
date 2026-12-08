@@ -126,3 +126,8 @@ th,td{border-color:#e8e0d4}
   .roster-table .roster-time,
   .roster-table input[type="time"]{display:block;width:100%!important;min-width:0!important;max-width:100%!important;padding:3px 0!important;margin:0 auto!important;font-size:10px!important;box-sizing:border-box}
 }
+
+/* Clear divider between morning and evening rows in the weekly roster */
+.roster-table tbody tr.roster-morning + tr.roster-evening td{
+  border-top:3px solid #789574;
+}

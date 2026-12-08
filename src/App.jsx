@@ -78,12 +78,14 @@ export default function App(){
   const canvas=document.createElement('canvas');
   const ctx=canvas.getContext('2d');
   const rowsByDay=days.map((_,dayIndex)=>(roster[dayIndex]||[]).map(row=>{
-   const waiterCount=Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0));
-   const runnerCount=Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0));
-   const slots=[
-    ...Array.from({length:waiterCount},(_,slot)=>row.waiters?.[slot]||''),
-    ...Array.from({length:runnerCount},(_,slot)=>row.runners?.[slot]||'')
+   const firstGroupCount=Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0));
+   const secondGroupCount=Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0));
+   const employeeCount=firstGroupCount+secondGroupCount;
+   const allEmployees=[
+    ...(row.waiters||[]),
+    ...(row.runners||[])
    ];
+   const slots=Array.from({length:employeeCount},(_,slot)=>allEmployees[slot]||'');
    return {time:row.time||'',slots};
   }));
   const width=3500,pad=28,headerTop=210,tableTop=headerTop+35,footerH=105,colW=(width-pad*2)/7;

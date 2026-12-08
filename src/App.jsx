@@ -48,29 +48,29 @@ export default function App(){
  const swapRosterSlots=(target)=>{const source=rosterSwapSelection||rosterDrag;if(!source||source.role!==target.role)return;setRoster(old=>{const next={...old};const sourceRow=(next[source.day]||[]).find(row=>row.id===source.rowId);const targetRow=(next[target.day]||[]).find(row=>row.id===target.rowId);if(!sourceRow||!targetRow)return old;const field=target.role==='waiter'?'waiters':'runners';const sourceValues=[...(sourceRow[field]||[])],targetValues=sourceRow===targetRow?sourceValues:[...(targetRow[field]||[])];const a=sourceValues[source.slot]||'',b=targetValues[target.slot]||'';sourceValues[source.slot]=b;targetValues[target.slot]=a;sourceRow[field]=sourceValues;if(sourceRow!==targetRow)targetRow[field]=targetValues;return next;});setRosterDrag(null);setRosterSwapSelection(null);};
  const selectRosterSwap=(slot)=>{if(!rosterSwapSelection){setRosterSwapSelection(slot);return;}if(rosterSwapSelection.day===slot.day&&rosterSwapSelection.rowId===slot.rowId&&rosterSwapSelection.slot===slot.slot){setRosterSwapSelection(null);return;}if(rosterSwapSelection.role!==slot.role){updateNotice('אפשר להחליף רק בין עובדים מאותו תפקיד');return;}swapRosterSlots(slot);};
  const importAvailabilityToRoster=()=>{
-  const base=defaultRoster();
   const next=Object.fromEntries(days.map((_,day)=>{
-   const rows=base[day];
+   const rows=(roster[day]||defaultRoster()[day]).map(row=>({
+    ...row,
+    waiters:Array.from({length:Math.max(0,Math.min(20,Number(row.count??row.waiters?.length??2)||0))},()=> ''),
+    runners:Array.from({length:Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0))},()=> '')
+   }));
    for(const shift of ['morning','evening']){
     const shiftRows=rows.filter(row=>(Number((row.time||'0:0').split(':')[0])>=16?'evening':'morning')===shift);
     for(const role of ['waiter','runner']){
-     const ids=employees.filter(emp=>emp.active!==false&&!emp.archived&&(role==='waiter'?emp.role!=='ראנר/ית':emp.role==='ראנר/ית')&&cell(day,shift,role).includes(emp.id)).map(emp=>emp.id);let cursor=0;
+     const ids=employees.filter(emp=>emp.active!==false&&!emp.archived&&(role==='waiter'?emp.role!=='ראנר/ית':emp.role==='ראנר/ית')&&cell(day,shift,role).includes(emp.id)).map(emp=>emp.id);
+     let cursor=0;
      shiftRows.forEach(row=>{
-      const capacity=role==='waiter'?Math.max(0,Number(row.count??row.waiters?.length??2)):1;
-      const picked=ids.slice(cursor,cursor+capacity);cursor+=picked.length;
-      if(role==='waiter'){row.count=capacity;row.waiters=picked;}
-      else{row.runnerCount=picked.length;row.runners=picked;}
+      const capacity=Math.max(0,Math.min(20,Number(role==='waiter'?(row.count??row.waiters?.length??2):(row.runnerCount??row.runners?.length??0))||0));
+      const picked=ids.slice(cursor,cursor+capacity);
+      cursor+=picked.length;
+      if(role==='waiter')row.waiters=Array.from({length:capacity},(_,i)=>picked[i]||'');
+      else row.runners=Array.from({length:capacity},(_,i)=>picked[i]||'');
      });
-     if(cursor<ids.length&&shiftRows.length){
-      const last=shiftRows[shiftRows.length-1],extra=ids.slice(cursor);
-      if(role==='waiter'){last.count=(last.count??last.waiters?.length??2)+extra.length;last.waiters=[...(last.waiters||[]),...extra];}
-      else{last.runnerCount=(last.runnerCount||0)+extra.length;last.runners=[...(last.runners||[]),...extra];}
-     }
     }
    }
    return [day,rows];
   }));
-  setRoster(next);updateNotice('הזמינות הועתקה לסידור העבודה. מכאן השינויים בטבלאות נפרדים.');
+  setRoster(next);updateNotice('הזמינות הועתקה לפי הכמויות והשעות שהוגדרו בסידור העבודה. עובדים מעבר למקומות שהוגדרו לא שובצו.');
  };
  const addRosterRow=day=>setRoster(old=>({...old,[day]:[...(old[day]||[]),{id:crypto.randomUUID(),time:'',waiters:['','']}]}));
  const deleteRosterRow=(day,rowId)=>setRoster(old=>({...old,[day]:(old[day]||[]).filter(row=>row.id!==rowId)}));

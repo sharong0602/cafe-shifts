@@ -86,8 +86,9 @@ export default function App(){
     exportNames:[]
    }));
    for(const shift of ['morning','evening']){
-    const shiftRows=prepared.filter(row=>(Number((row.time||'0:0').split(':')[0])*60+Number((row.time||'0:0').split(':')[1]||0)>=960?'evening':'morning')===shift)
-     .sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+    const minutesOf=row=>{const [hours,minutes]=String(row.time||'0:0').split(':').map(Number);return (hours||0)*60+(minutes||0);};
+    const shiftRows=prepared.filter(row=>(minutesOf(row)>=960?'evening':'morning')===shift)
+     .sort((a,b)=>minutesOf(a)-minutesOf(b));
     for(const role of ['waiter','runner']){
      const allNames=shiftRows.flatMap(row=>role==='waiter'?row.waiterNames:row.runnerNames);
      let cursor=0;
@@ -100,7 +101,10 @@ export default function App(){
      });
     }
    }
-   return prepared.filter(row=>row.exportNames.length).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+   return prepared.filter(row=>row.exportNames.length).sort((a,b)=>{
+    const [ah,am]=String(a.time||'0:0').split(':').map(Number),[bh,bm]=String(b.time||'0:0').split(':').map(Number);
+    return (ah*60+(am||0))-(bh*60+(bm||0));
+   });
   });
   const width=3000,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
   const lineH=48,headH=100;

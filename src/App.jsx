@@ -88,10 +88,10 @@ export default function App(){
    runnerNames:Array.from({length:Math.max(0,Math.min(20,Number(row.runnerCount??row.runners?.length??0)||0))},(_,slot)=>employees.find(e=>e.id===row.runners?.[slot])?.name||'')
   })));
   const width=3500,pad=28,headerTop=250,tableTop=headerTop+42,footerH=150,colW=(width-pad*2)/7;
-  const lineH=44,headH=100;
+  const lineH=44,headH=100,subHeadH=58;
   const rowHeights=rowsByDay.map(rows=>rows.map(row=>Math.max(78,Math.max(row.waiterNames.length,row.runnerNames.length)*lineH+24)));
   const maxBody=Math.max(280,...rowHeights.map(list=>list.reduce((sum,h)=>sum+h,0)));
-  const tableH=headH+maxBody;
+  const tableH=headH+subHeadH+maxBody;
   canvas.width=width;canvas.height=tableTop+tableH+footerH;
   ctx.fillStyle='#fbf5e9';ctx.fillRect(0,0,width,canvas.height);
   ctx.strokeStyle='#d9c6a9';ctx.lineWidth=4;ctx.strokeRect(10,10,width-20,canvas.height-20);
@@ -119,7 +119,13 @@ export default function App(){
    ctx.fillStyle='#526b50';ctx.fillRect(x,tableTop,colW,headH);
    ctx.fillStyle='#fffaf0';ctx.font='bold 36px Arial';ctx.fillText(day,x+colW/2,tableTop+34);
    ctx.font='bold 26px Arial';ctx.fillText(managerDateForDay(dayIndex),x+colW/2,tableTop+73);
-   let y=tableTop+headH;
+   const headers=['שעה','כמות מלצרים','שיבוץ מלצרים','כמות ראנרים','שיבוץ ראנרים'];
+   headers.forEach((label,i)=>{
+    const cx=x+colW*(1-(bounds[i]+bounds[i+1])/2);
+    ctx.fillStyle='#f4ead8';ctx.fillRect(x+colW*(1-bounds[i+1]),tableTop+headH,colW*(bounds[i+1]-bounds[i]),subHeadH);
+    ctx.fillStyle='#59452f';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(label,cx,tableTop+headH+subHeadH/2);
+   });
+   let y=tableTop+headH+subHeadH;
    rows.forEach((row,ri)=>{
     const h=heights[ri],evening=Number((row.time||'0:0').split(':')[0])>=16;
     ctx.fillStyle=evening?'#fff0e5':'#f0f4e9';ctx.fillRect(x,y,colW,h);

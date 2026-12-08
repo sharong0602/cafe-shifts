@@ -22,11 +22,11 @@ export default function App(){
  useEffect(()=>{try{localStorage.setItem('staffingTargets',JSON.stringify(targets))}catch{}},[targets]);
  const defaultRoster=()=>Object.fromEntries(days.map((_,day)=>[day,[
   {id:crypto.randomUUID(),time:'7:30',waiters:['','']},
-  {id:crypto.randomUUID(),time:'9:00',waiters:['','']},
+  {id:crypto.randomUUID(),time:'9:00',count:day<5?1:2,waiters:day<5?['']:['','']},
   {id:crypto.randomUUID(),time:'9:30',waiters:['','']},
   {id:crypto.randomUUID(),time:'10:00',waiters:['','']},
   {id:crypto.randomUUID(),time:'16:00',waiters:['','']},
-  {id:crypto.randomUUID(),time:'16:30',waiters:['','']},
+  {id:crypto.randomUUID(),time:'16:30',count:day<5?1:2,waiters:day<5?['']:['','']},
   {id:crypto.randomUUID(),time:'17:00',waiters:['','']},
   {id:crypto.randomUUID(),time:'18:00',waiters:['','']}
  ]]));

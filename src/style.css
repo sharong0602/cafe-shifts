@@ -114,3 +114,15 @@ th,td{border-color:#e8e0d4}
   .roster-add-row{font-size:11px;padding:6px 8px}
   .roster-panel .hint{font-size:10px}
 }
+
+/* Fine-tune roster table width and prevent the time input from overflowing on mobile */
+@media(max-width:599px){
+  .roster-table-wrap{width:96%;margin-inline:auto;overflow-x:hidden}
+  .roster-table{width:100%!important;min-width:0!important;max-width:100%;table-layout:fixed}
+  .roster-table th,.roster-table td{overflow:hidden}
+  .roster-table th:nth-child(1),.roster-table td:nth-child(1){width:23%}
+  .roster-table th:nth-child(2),.roster-table td:nth-child(2){width:20%}
+  .roster-table th:nth-child(3),.roster-table td:nth-child(3){width:57%}
+  .roster-table .roster-time,
+  .roster-table input[type="time"]{display:block;width:100%!important;min-width:0!important;max-width:100%!important;padding:3px 0!important;margin:0 auto!important;font-size:10px!important;box-sizing:border-box}
+}
